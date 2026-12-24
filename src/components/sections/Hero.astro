@@ -51,14 +51,14 @@ const { city, region, address } = location
   <div class='flex gap-6 print:hidden'>
         <div
           aria-label="Social media"
-          class="flex group/social flex-wrap justify-evenly sm:h-40 sm:w-40 w-full h-min sm:flex-col rounded-3xl p-4 transition-all rotate-0 bg-skin-muted sm:bg-skin-button-muted   sm:hover:bg-skin-muted"
+          class="social-links flex group/social flex-wrap justify-evenly sm:h-40 sm:w-40 w-full h-min rounded-3xl p-4 transition-all rotate-0 bg-skin-muted sm:bg-skin-button-muted   sm:hover:bg-skin-muted"
         >
           {
             basics.profiles.map(({network, url, icon, color}) => {
               return (
                 <a
                   data-ccursor
-                  class="flex flex-col sm:basis-1/2 items-center justify-center rounded-md hover:cursor-none"
+                  class="flex flex-col items-center justify-center rounded-md hover:cursor-none"
                   href={url}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -74,7 +74,7 @@ const { city, region, address } = location
           }
           <a
             data-ccursor
-            class="flex flex-col sm:basis-1/2 items-center justify-center rounded-md hover:cursor-none"
+            class="flex flex-col items-center justify-center rounded-md hover:cursor-none"
             href={resume}
             target="_blank"
             rel="noopener"
@@ -96,6 +96,24 @@ const { city, region, address } = location
 </Section>
 
 <style>
+  /* The links sit like the dots on a die: two, one, two */
+  @media (min-width: 640px) {
+    .social-links {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      place-items: center;
+    }
+    .social-links a:nth-child(3n + 1) {
+      grid-column: 1;
+    }
+    .social-links a:nth-child(3n + 2) {
+      grid-column: 3;
+    }
+    .social-links a:nth-child(3n) {
+      grid-column: 2;
+    }
+  }
+
   /* The first word of the role flips when the card is hovered */
   .role-swap {
     display: grid;

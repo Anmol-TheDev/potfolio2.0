@@ -35,6 +35,16 @@ document
   .querySelectorAll(".timeline-item")
   .forEach((item) => timelineObserver.observe(item));
 
+// A left column taller than the window scrolls to its end first, then sticks
+const side = document.querySelector<HTMLElement>(".side-column");
+if (side) {
+  const stick = () => {
+    side.style.top = `${Math.min(0, innerHeight - side.offsetHeight - 24)}px`;
+  };
+  new ResizeObserver(stick).observe(side);
+  addEventListener("resize", stick);
+}
+
 // Pointer-following glow
 document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((card) => {
   card.addEventListener("pointermove", (event) => {

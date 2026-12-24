@@ -2,15 +2,15 @@
   "analyticsCode": "",
   "basics": {
     "name": "Anmol Singh",
-    "label": "Software Developer",
+    "label": "Frontend Developer",
     "animated_main_label": "developer",
     "animated_secondary_initial_label": "software",
-    "animated_secondary_final_label": "fullstack",
+    "animated_secondary_final_label": "frontend",
     "image": "/pfp.jpg",
     "email": "anmolsingh51200@gmail.com",
     "url": "https://anmol.pro",
     "resume": "/anmol.pdf",
-    "summary": "Full Stack developer with experience building and deploying production-ready web apps in freelance teams. Delivered two client websites and worked closely with teams to create scalable, maintainable solutions.",
+    "summary": "Frontend Developer with 1.8+ years building responsive, high-performance web applications using React, Next.js, and TypeScript. Delivered production e-commerce and logistics platforms across desktop and mobile. Strong focus on reusable component architecture, clean UI implementation, and end-to-end feature ownership in fast-moving startup environments.",
     "theme": "platinum",
     "location": {
       "address": "Panipat",
@@ -34,6 +34,13 @@
         "url": "https://github.com/Anmol-TheDev"
       },
       {
+        "network": "LinkedIn",
+        "icon": "mdi:linkedin",
+        "color": "#378FE9",
+        "username": "anmol-singh-a06148325",
+        "url": "https://www.linkedin.com/in/anmol-singh-a06148325"
+      },
+      {
         "network": "Email",
         "icon": "ri:mail-fill",
         "color": "#D44638",
@@ -44,18 +51,36 @@
   },
   "work": [
     {
+      "name": "DealAmaze India Private Limited",
+      "position": "Junior Software Developer",
+      "location_type": "Remote",
+      "location": "IN",
+      "url": "https://dealamaze.in",
+      "startDate": "2026-07-01",
+      "endDate": null,
+      "summary": "Building and maintaining user-facing web features on an on-roll, full-time remote engineering team, working in React.js and TypeScript.",
+      "responsibilities": [
+        "Collaborating with HR, designers, and backend developers to deliver assigned features on schedule.",
+        "Following company engineering and information-security practices."
+      ],
+      "skills": {
+        "React": "simple-icons:react",
+        "TypeScript": "simple-icons:typescript"
+      }
+    },
+    {
       "name": "Advika Innovate",
       "position": "Frontend Developer",
       "location_type": "Remote",
       "location": "IN",
       "url": "https://advikainnovate.com/",
-      "startDate": "2025-07-01",
-      "endDate": null,
-      "summary": "Contributing to a centralized ecommerce platform to manage multiple ecommerce stores from a single interface, including order and inventory management.",
+      "startDate": "2025-06-01",
+      "endDate": "2026-07-31",
+      "summary": "Developed and maintained user-facing features for the Nexamaze production e-commerce platform using React.js, TypeScript, and Material UI, serving customers across desktop, tablet, and mobile.",
       "responsibilities": [
-        "Developing and maintaining the frontend of a centralized ecommerce platform.",
-        "Implementing features for order management, inventory control, and other ecommerce functionalities.",
-        "Collaborating with the team to create a scalable and user-friendly platform."
+        "Built 20+ reusable, accessible UI components that reduced design-to-dev handoff time and ensured visual consistency across the entire application.",
+        "Implemented form validation and error-handling with React Hook Form, improving data accuracy and significantly reducing invalid submissions.",
+        "Collaborated in an Agile workflow with designers, backend developers, and stakeholders to deliver scalable frontend solutions on schedule."
       ],
       "skills": {
         "React": "simple-icons:react",
@@ -68,50 +93,13 @@
         "Git": "mdi:git",
         "GitHub": "mdi:github"
       }
-    },
-    {
-      "name": "PixelSaffron",
-      "position": "Full-Stack Developer",
-      "location_type": "Remote",
-      "location": "IN",
-      "url": "https://pixelsaffron.in/",
-      "startDate": "2024-10-03",
-      "endDate": "2025-06-30",
-      "summary": "Led front-end development for a full-stack eCommerce platform built for a Mumbai-based clothing brand. Implemented core features like order management, secure payment integration, and responsive UI for seamless user experience.",
-
-      "responsibilities": [
-        "Built and maintained both front-end and back-end components of a production-ready eCommerce web app using modern web technologies.",
-        "Focused on building scalable, responsive, and maintainable front-end features, ensuring high performance and usability.",
-        "Integrated payment gateways and developed order management features to support real-time order processing.",
-        "Collaborated with clients and team members to align technical solutions with business needs.",
-        "Ensured clean, modular code and implemented best practices for performance optimization and maintainability.",
-        "Developed and connected RESTful APIs to handle key business logic and data flow between client and server."
-      ],
-
-      "skills": {
-        "Go": "simple-icons:go",
-        "Gin": "simple-icons:gin",
-        "HTML5": "simple-icons:html5",
-        "CSS3": "ri:css3-fill",
-        "Tailwind": "mdi:tailwind",
-        "Bootstrap": "simple-icons:bootstrap",
-        "JavaScript ": "simple-icons:javascript",
-        "TypeScript": "simple-icons:typescript",
-        "Next-Js": "simple-icons:nextdotjs",
-        "React": "simple-icons:react",
-        "NodeJS": "ri:nodejs-line",
-
-        "Bruno": "simple-icons:bruno",
-        "Redux": "simple-icons:redux",
-        "Git": "mdi:git",
-        "GitHub": "mdi:github"
-      }
     }
   ],
   "education": [
     {
       "institution": "KUK University",
-      "area": "Bachelor of Computer Application",
+      "location": "Panipat, Haryana",
+      "area": "Bachelor of Computer Applications (BCA)",
       "startDate": "2023-06-01",
       "endDate": "2026-05-31"
     }
@@ -119,187 +107,154 @@
   "certificates": [],
   "skills": [
     {
-      "name": "HTML",
-      "group": "Frontend",
-      "icon": "simple-icons:html5",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend"]
-    },
-    {
-      "name": "CSS",
-      "group": "Frontend",
-      "icon": "ri:css3-fill",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "Responsive Design"]
-    },
-    {
-      "name": "Tailwind",
-      "group": "Frontend",
-      "icon": "mdi:tailwind",
-      "level": "Advanced",
-      "keywords": [
-        "Web Development",
-        "Frontend",
-        "CSS Framework",
-        "Responsive Design"
-      ]
-    },
-    {
-      "name": "Bootstrap",
-      "group": "Frontend",
-      "icon": "simple-icons:bootstrap",
-      "level": "Intermediate",
-      "keywords": [
-        "Web Development",
-        "Frontend",
-        "CSS Framework",
-        "Responsive Design"
-      ]
-    },
-    {
-      "name": "JavaScript",
-      "group": "Frontend",
-      "icon": "simple-icons:javascript",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "Backend", "Fullstack"]
+      "name": "JavaScript (ES6+)",
+      "group": "Languages",
+      "icon": "simple-icons:javascript"
     },
     {
       "name": "TypeScript",
+      "group": "Languages",
+      "icon": "simple-icons:typescript"
+    },
+    {
+      "name": "HTML5",
+      "group": "Languages",
+      "icon": "simple-icons:html5"
+    },
+    {
+      "name": "CSS3",
+      "group": "Languages",
+      "icon": "ri:css3-fill"
+    },
+    {
+      "name": "React.js",
       "group": "Frontend",
-      "icon": "simple-icons:typescript",
-      "level": "Advanced",
-      "keywords": [
-        "Web Development",
-        "Frontend",
-        "Backend",
-        "JavaScript Superset"
-      ]
+      "icon": "simple-icons:react"
     },
     {
-      "name": "Next-Js",
+      "name": "Next.js",
       "group": "Frontend",
-      "icon": "simple-icons:nextdotjs",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "SSR", "Static Generation"]
+      "icon": "simple-icons:nextdotjs"
     },
     {
-      "name": "Astro",
+      "name": "Vue.js",
       "group": "Frontend",
-      "icon": "simple-icons:astro",
-      "level": "Intermediate",
-      "keywords": ["Web Development", "Frontend", "SSR", "Static Generation"]
+      "icon": "simple-icons:vuedotjs"
     },
     {
-      "name": "React",
+      "name": "Tailwind CSS",
       "group": "Frontend",
-      "icon": "simple-icons:react",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "Static Generation"]
+      "icon": "mdi:tailwind"
     },
     {
-      "name": "Go-lang",
-      "group": "Backend",
-      "icon": "simple-icons:go",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "Static Generation"]
+      "name": "Material UI",
+      "group": "Frontend",
+      "icon": "simple-icons:mui"
     },
     {
-      "name": "Gin",
-      "group": "Backend",
-      "icon": "simple-icons:gin",
-      "level": "Advanced",
-      "keywords": ["Web Development", "Frontend", "Static Generation"]
+      "name": "Zustand",
+      "group": "State Management",
+      "icon": "mdi:teddy-bear"
     },
     {
-      "name": "Node",
-      "group": "Backend",
-      "icon": "ri:nodejs-line",
-      "level": "Intermediate",
-      "keywords": ["Web Development", "Backend", "JavaScript", "Server"]
+      "name": "Context API",
+      "group": "State Management",
+      "icon": "mdi:react"
     },
     {
-      "name": "PNPM",
-      "group": "Tools",
-      "icon": "simple-icons:pnpm",
-      "level": "Beginner",
-      "keywords": ["Package Manager", "Web Development", "Frontend", "Backend"]
+      "name": "Redux Toolkit",
+      "group": "State Management",
+      "icon": "simple-icons:redux"
     },
     {
-      "name": "Java",
-      "group": "Backend",
-      "icon": "ri:java-line",
-      "level": "Intermediate",
-      "keywords": ["Web Development", "Backend"]
+      "name": "REST APIs",
+      "group": "API & Data",
+      "icon": "mdi:api"
     },
     {
-      "name": "MongoDB",
-      "group": "Backend",
-      "icon": "simple-icons:mongodb",
-      "level": "Beginner",
-      "keywords": ["Databases", "File", "Data Storage", "Backend"]
+      "name": "Axios",
+      "group": "API & Data",
+      "icon": "simple-icons:axios"
     },
     {
-      "name": "PostgreSQL",
-      "group": "Backend",
-      "icon": "simple-icons:postgresql",
-      "level": "Intermediate",
-      "keywords": ["Backend", "Databases", "SQL", "Relational Database"]
+      "name": "Fetch API",
+      "group": "API & Data",
+      "icon": "ri:exchange-line"
+    },
+    {
+      "name": "JSON",
+      "group": "API & Data",
+      "icon": "simple-icons:json"
+    },
+    {
+      "name": "AI Integration",
+      "group": "API & Data",
+      "icon": "mdi:creation"
+    },
+    {
+      "name": "Core Web Vitals",
+      "group": "Performance",
+      "icon": "mdi:speedometer"
+    },
+    {
+      "name": "Lighthouse",
+      "group": "Performance",
+      "icon": "simple-icons:lighthouse"
+    },
+    {
+      "name": "Code Splitting",
+      "group": "Performance",
+      "icon": "mdi:call-split"
+    },
+    {
+      "name": "Jest",
+      "group": "Performance",
+      "icon": "simple-icons:jest"
+    },
+    {
+      "name": "React Testing Library",
+      "group": "Performance",
+      "icon": "simple-icons:testinglibrary"
     },
     {
       "name": "Git",
       "group": "Tools",
-      "icon": "mdi:git",
-      "level": "Advanced",
-      "keywords": ["Version Control", "Collaboration", "Source Code"]
+      "icon": "mdi:git"
     },
     {
       "name": "GitHub",
       "group": "Tools",
-      "icon": "mdi:github",
-      "level": "Advanced",
-      "keywords": ["Version Control", "Collaboration", "Source Code", "Git"]
+      "icon": "mdi:github"
     },
     {
-      "name": "AWS",
+      "name": "Vite",
       "group": "Tools",
-      "icon": "simple-icons:amazonaws",
-      "level": "Beginner",
-      "keywords": ["Cloud Computing", "Backend", "Infrastructure"]
+      "icon": "simple-icons:vite"
     },
     {
-      "name": "Docker",
+      "name": "Figma",
       "group": "Tools",
-      "icon": "mdi:docker",
-      "level": "Intermediate",
-      "keywords": ["Virtual Environments", "Backend"]
-    },
-    {
-      "name": "Shell",
-      "group": "Tools",
-      "icon": "simple-icons:shell",
-      "level": "Beginner",
-      "keywords": ["Scripting", "Automation"]
-    },
-    {
-      "name": "Linux",
-      "group": "Tools",
-      "icon": "simple-icons:linux",
-      "level": "Intermediate",
-      "keywords": ["OS", "Scripting", "Automation"]
-    },
-    {
-      "name": "Swagger",
-      "group": "Tools",
-      "icon": "simple-icons:swagger",
-      "level": "Beginner",
-      "keywords": ["API", "Documentation", "Web Development", "Backend"]
+      "icon": "simple-icons:figma"
     },
     {
       "name": "Postman",
       "group": "Tools",
-      "icon": "simple-icons:postman",
-      "level": "Intermediate",
-      "keywords": ["API", "Testing", "Web Development", "Backend"]
+      "icon": "simple-icons:postman"
+    },
+    {
+      "name": "Jira",
+      "group": "Tools",
+      "icon": "simple-icons:jira"
+    },
+    {
+      "name": "Notion",
+      "group": "Tools",
+      "icon": "simple-icons:notion"
+    },
+    {
+      "name": "Google Analytics",
+      "group": "Tools",
+      "icon": "simple-icons:googleanalytics"
     }
   ],
   "languages": [
@@ -314,34 +269,12 @@
   ],
   "projects": [
     {
-      "name": "DealAmaze",
+      "name": "GoTruks",
+      "kind": "Logistics Platform",
+      "date": "Oct 2024 – Jan 2025",
       "isActive": true,
-      "description": "A comprehensive eCommerce platform similar to Amazon, featuring full functionality for both sellers and consumers with advanced product management and seamless shopping experience.",
-      "role": "Built and maintained the frontend: product listing grids, dynamic filters, cart, wishlist and checkout.",
-      "highlights": [
-        "🛒 Multi-vendor Marketplace",
-        "📦 Advanced Order Management",
-        "💳 Secure Payment Integration",
-        "🏪 Seller Dashboard & Analytics",
-        "🔍 Smart Product Search & Filtering",
-        "📱 Responsive Mobile Design",
-        "🚚 Real-time Order Tracking",
-        "⭐ Review & Rating System"
-      ],
-      "stack": {
-        "React": "simple-icons:react",
-        "Next-Js": "simple-icons:nextdotjs",
-        "TypeScript": "simple-icons:typescript",
-        "Tailwind": "mdi:tailwind",
-        "Node.js": "ri:nodejs-line"
-      },
-      "url": "https://dealamaze.in"
-    },
-    {
-      "name": "GoTruks (UBL)",
-      "isActive": true,
-      "description": "A smart logistics and transport booking platform for Dubai-based clients, enabling seamless truck booking and shipment management across the Middle East with real-time tracking.",
-      "role": "Built the shipper and transporter portals, with multi-step booking and shipment tracking dashboards.",
+      "description": "A large-scale logistics platform serving Middle Eastern markets (UBLCO), for booking trucks and tracking shipments in real time.",
+      "role": "Developed responsive, role-based dashboards for Shippers and Transporters, with multi-step booking workflows and real-time shipment tracking. Built 20+ reusable UI components.",
       "highlights": [
         "🚛 Smart Truck Booking System",
         "📍 Real-time GPS Tracking",
@@ -355,11 +288,35 @@
       "stack": {
         "React": "simple-icons:react",
         "TypeScript": "simple-icons:typescript",
-        "Next-Js": "simple-icons:nextdotjs",
-        "Tailwind": "mdi:tailwind",
-        "JavaScript": "simple-icons:javascript"
+        "Material UI": "simple-icons:mui",
+        "REST APIs": "mdi:api"
       },
       "url": "https://www.gotruks.com"
+    },
+    {
+      "name": "DealAmaze",
+      "kind": "E-commerce Marketplace",
+      "date": "2024",
+      "isActive": true,
+      "description": "A full-scale e-commerce marketplace featuring high-performance product listing grids, dynamic filtering, and a “Deals of the Day” countdown timer.",
+      "role": "Built and maintained the frontend architecture. Engineered state management for cart operations, wishlists, and multi-step checkout flows.",
+      "highlights": [
+        "🛒 Multi-vendor Marketplace",
+        "📦 Advanced Order Management",
+        "💳 Secure Payment Integration",
+        "🏪 Seller Dashboard & Analytics",
+        "🔍 Smart Product Search & Filtering",
+        "📱 Responsive Mobile Design",
+        "🚚 Real-time Order Tracking",
+        "⭐ Review & Rating System"
+      ],
+      "stack": {
+        "React": "simple-icons:react",
+        "Zustand": "mdi:teddy-bear",
+        "Context API": "mdi:react",
+        "REST APIs": "mdi:api"
+      },
+      "url": "https://dealamaze.in"
     },
     {
       "name": "ParticleFX",

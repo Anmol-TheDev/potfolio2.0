@@ -8,7 +8,8 @@ const emailBody = rawEmail.split('@')[0];
 const emailDomain = rawEmail.split('@')[1].split('.')[0];
 const emailExtension = rawEmail.split('@')[1].split('.')[1];
 
-const parsedProfiles = profiles.map(({url}) => {
+// The email has its own line above
+const parsedProfiles = profiles.filter(({url}) => !url.startsWith('mailto:')).map(({url}) => {
   const rawUrl = url;
   
   if (url.includes('https://')) {

@@ -20,19 +20,18 @@ const {
     "Anmol Singh",
     "AJ Dev",
     "Anmol Pro",
-    "Full Stack Developer",
     "Frontend Developer",
-    "Backend Developer",
     "Web Developer",
-    "Software Engineer",
+    "Software Developer",
     "React Developer",
     "Next.js Developer",
     "TypeScript Developer",
-    "Go Developer",
+    "Material UI",
     "Panipat",
     "India",
     "Portfolio",
     "E-commerce Projects",
+    "Logistics Platform",
     "Music App",
     "Social Media App"
   ]
@@ -44,7 +43,7 @@ const { city, region } = location;
 const absoluteImage = new URL(image, url).href;
 
 // Create a more detailed description
-const detailedDescription = `Anmol Singh (AJ Dev) - Full Stack Developer. Explore my portfolio, projects, and contact info. Frontend, backend, and more.`;
+const detailedDescription = `Anmol Singh (AJ Dev), Frontend Developer. I build responsive e-commerce and logistics platforms with React, Next.js and TypeScript. See my experience, projects and contact info.`;
 
 // Create structured data for better SEO
 const structuredData = {
@@ -67,7 +66,7 @@ const structuredData = {
     "addressCountry": "IN"
   },
   "knowsAbout": CV.skills.map(skill => skill.name),
-  "worksFor": CV.work?.map(work => ({
+  "worksFor": CV.work.filter(({ endDate }) => !endDate).map(work => ({
     "@type": "Organization",
     "name": work.name,
     "position": work.position

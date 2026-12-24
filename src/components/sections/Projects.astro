@@ -9,7 +9,7 @@ import { projects } from "@cv";
   <div class="grid grid-cols-1 gap-3 md:grid-cols-2 print:flex print:flex-col">
     {
       projects && projects.map(
-        ({ url, description, role, highlights, name, isActive, github, stack }) => {
+        ({ url, description, role, highlights, name, kind, date, isActive, github, stack }) => {
           // Fall back to the code when there is no live site
           const link = isActive ? url : github;
           const [shown, more] = [highlights.slice(0, 4), highlights.slice(4)];
@@ -59,6 +59,7 @@ import { projects } from "@cv";
                 )}
               </div>
 
+              {kind && <p class="relative z-10 mt-1 text-xs text-skin-muted">{kind}, {date}</p>}
               <p data-ccursor="noPadding" class='relative z-10 py-3 text-sm text-skin-base'>
                 {description}
               </p>
