@@ -10,6 +10,10 @@ function withOpacity(variableName) {
   };
 }
 
+// A see-through shade of a theme colour, which still takes opacity modifiers
+const shade = (variable, strength) => ({ opacityValue = 1 }) =>
+  `rgba(var(${variable}), calc(${strength} * ${opacityValue}))`;
+
 module.exports = {
   darkMode: "class",
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
@@ -23,6 +27,18 @@ module.exports = {
         'green': '#87d787',
         'nvim-statusline': '#303030',
         own: 'var(--own)',
+        // The names shadcn-style components use, set to the site's themes.
+        // Such a component works here as it is, in every theme
+        background: withOpacity("--color-fill"),
+        foreground: withOpacity("--foreground"),
+        muted: {
+          DEFAULT: shade("--foreground", 0.1),
+          foreground: shade("--foreground", 0.8),
+        },
+        primary: {
+          DEFAULT: 'var(--own)',
+          foreground: withOpacity("--color-fill"),
+        },
         skin: {
           hue: withOpacity("--color"),
           muted: withOpacity("--muted"),

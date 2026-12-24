@@ -77,7 +77,7 @@ const link = "underline decoration-dotted underline-offset-4";
       background-color: transparent !important;
     }
     .xray section[data-x]:not([data-by], #about),
-    .xray article[data-x]:not([data-by]) {
+    .xray .note[data-x] {
       outline-offset: 10px;
     }
     .xray [data-x]::before {
@@ -101,7 +101,7 @@ const link = "underline decoration-dotted underline-offset-4";
       content: attr(data-x) "\a" attr(data-size);
     }
     /* Titles are on the left, so these labels go to the right */
-    .xray :is(section, article)[data-x]:not([data-by], #about)::before {
+    .xray :is(section, .note)[data-x]:not([data-by], #about)::before {
       top: -10px;
       right: -10px;
       left: auto;
@@ -140,7 +140,7 @@ const link = "underline decoration-dotted underline-offset-4";
 
   @media screen and (max-width: 600px) {
     /* Headings are as wide as the page here, so the labels go above the box */
-    .xray :is(section, article)[data-x]:not([data-by], #about)::before {
+    .xray :is(section, .note)[data-x]:not([data-by], #about)::before {
       top: auto;
       bottom: calc(100% + 10px);
       border-radius: 0.5rem 0.5rem 0 0;

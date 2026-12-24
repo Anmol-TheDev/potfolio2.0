@@ -1,0 +1,58 @@
+---
+// The box around a component in the Lab. What's inside comes from Showcase.tsx
+interface Props {
+  /** What X-ray mode says about it */
+  x: string;
+  by?: "me" | "others";
+}
+
+const { x, by = "me" } = Astro.props;
+---
+
+<article
+  data-reveal
+  data-x={x}
+  data-by={by}
+  class="exhibit min-w-0 overflow-hidden rounded-xl border border-solid border-foreground/15 bg-background/80 shadow-xl shadow-black/10 backdrop-blur-sm"
+>
+  <slot />
+</article>
+
+<style is:global>
+  /* The stage: a faint light from below, and a ruler along the edge like the slider's marks */
+  .exhibit .stage {
+    background:
+      repeating-linear-gradient(90deg, rgba(var(--foreground), 0.28) 0 1px, transparent 1px 48px) 0 100% / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, rgba(var(--foreground), 0.28) 0 1px, transparent 1px 8px) 0 100% / 100% 5px no-repeat,
+      radial-gradient(60% 90% at 50% 110%, rgba(var(--color), 0.12), transparent),
+      rgba(var(--foreground), 0.03);
+    border: solid rgba(var(--foreground), 0.1);
+    border-width: 1px 0;
+  }
+
+  .exhibit .graph-paper {
+    background:
+      linear-gradient(rgba(var(--foreground), 0.05) 1px, transparent 1px) 0 -1px / 24px 24px,
+      linear-gradient(90deg, rgba(var(--foreground), 0.05) 1px, transparent 1px) -1px 0 / 24px 24px;
+  }
+
+  .exhibit pre {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--foreground), 0.25) transparent;
+  }
+
+  /* The colours are in globals.css */
+  .token-comment {
+    color: var(--astro-code-token-comment);
+  }
+  .token-string,
+  .token-number {
+    color: var(--astro-code-token-string);
+  }
+  .token-keyword {
+    color: var(--astro-code-token-keyword);
+  }
+  .token-tag {
+    color: var(--astro-code-token-function);
+  }
+</style>

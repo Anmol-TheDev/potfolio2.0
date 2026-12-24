@@ -1,8 +1,9 @@
 ---
-import ActionBar from "@/components/lab/ActionBar.astro";
-import CodeFold from "@/components/lab/CodeFold.astro";
-import Playground from "@/components/lab/Playground.astro";
-import ThemeCarousel from "@/components/lab/ThemeCarousel.astro";
+import Exhibit from "@/components/lab/Exhibit.astro";
+import ParticlePlayground from "@/components/lab/ParticlePlayground";
+import PlantsDemo from "@/components/lab/PlantsDemo";
+import ScrollspyDemo from "@/components/lab/ScrollspyDemo";
+import SpringTuner from "@/components/lab/SpringTuner";
 import Section from "@/components/Section.astro";
 import Columns from "@/layouts/Columns.astro";
 
@@ -11,19 +12,28 @@ export const prerender = true;
 
 <Columns
   title="Lab | Anmol Singh"
-  description="Live components by Anmol Singh: ParticleFX, a tilted 3D carousel, action bar motion and an expandable code block."
+  description="Components by Anmol Singh to play with, code included: ParticleFX, a staged slider, a scrollspy table of contents and growing plants."
   path="/lab"
 >
-  <Section title="Components I built">
-    <p class="max-w-prose text-sm text-skin-muted">
-      They run live on this page. Each one links to its code or to the pull request that got it
-      merged.
+  {/* Above the plants, so they don't grow over the components */}
+  <Section title="Components to play with" className="relative z-10">
+    <p class="max-w-prose text-sm text-muted-foreground">
+      Everything here is running. Drag, type and scroll, then switch to Code to read or copy what's
+      behind it.
     </p>
-    <div class="mt-4 grid gap-3 lg:grid-cols-2">
-      <Playground />
-      <ThemeCarousel />
-      <ActionBar />
-      <CodeFold />
+    <div class="mt-4 grid gap-8">
+      <Exhibit x={"ParticlePlayground.tsx\nParticleFX, on npm\ncanvas, no dependencies"}>
+        <ParticlePlayground client:load />
+      </Exhibit>
+      <Exhibit x={"StagedSlider.tsx\nReact"}>
+        <SpringTuner client:visible />
+      </Exhibit>
+      <Exhibit x={"ScrollspyTOC.tsx\nReact and one SVG path"}>
+        <ScrollspyDemo client:visible />
+      </Exhibit>
+      <Exhibit x={"plants.ts\nafter ArtPlum.vue\nby Anthony Fu"} by="others">
+        <PlantsDemo client:visible />
+      </Exhibit>
     </div>
   </Section>
 </Columns>

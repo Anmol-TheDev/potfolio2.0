@@ -6,15 +6,6 @@ import mdx from '@astrojs/mdx';
 import react from "@astrojs/react";
 import playformCompress from "@playform/compress";
 import vercel from "@astrojs/vercel/serverless";
-import { readFileSync } from "node:fs";
-
-// In MDX, a code block that starts with ```tsx file=src/some/file.tsx shows that file
-const codeFromFile = () => (/** @type {any} */ tree) => {
-  for (const node of tree.children) {
-    const file = node.type === "code" && node.meta?.match(/^file=(\S+)/)?.[1];
-    if (file) node.value = readFileSync(file, "utf8").trim();
-  }
-};
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,17 +23,21 @@ export default defineConfig({
     playformCompress({
       CSS: false,
       Image: false,
+      HTML: {
+        "html-minifier-terser": {
+          // The first one keeps the empty comments that React puts between two texts. Without
+          // them it draws the whole component again. The rest are the defaults, which this replaces.
+          ignoreCustomComments: [/^\s*$/, /^\s*[#[\]!/]/, /\$/, /^\s*astro:/],
+        },
+      },
       Action: {
         Passed: async () => true,  
       },
     })
   ],
   markdown: {
-    remarkPlugins: [codeFromFile],
-    shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
-      defaultColor: false,
-    },
+    // The colours are in globals.css, so code follows the theme of the site
+    shikiConfig: { theme: 'css-variables' },
   },
   output: 'server',
   adapter: vercel(),

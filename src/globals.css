@@ -220,6 +220,8 @@
     @apply bg-nvim-bg text-nvim-fg font-mono;
     /* Green marks my own work: the Lab and X-ray */
     --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 50%, black);
+    /* Text in the Lab: its components, notes and tabs */
+    --foreground: var(--color-text-base);
 
     .c-cursor {
       position: fixed;
@@ -232,6 +234,11 @@
 
   .dark body {
     --own: rgb(var(--color-nvim-green));
+  }
+
+  /* This theme's grey on yellow is too faint for small text */
+  html:not(.dark) body[data-theme="cyber"] {
+    --foreground: 0, 0, 0;
   }
 
   /* Set by main.ts only when the custom cursor is running */
@@ -298,11 +305,13 @@
     }
   }
 
-  a:focus-visible,
-  button:focus-visible,
-  select:focus-visible {
+  :is(a, button, select, input, pre, [role="slider"], [role="region"]):focus-visible {
     outline: 2px solid rgb(var(--color));
     outline-offset: 3px;
+  }
+  /* These fill a box that would cut off a ring around them */
+  :is(pre, [role="region"]):focus-visible {
+    outline-offset: -2px;
   }
 
   .modified-cursor-none {
@@ -356,15 +365,20 @@
   .scrollbar-thumb-gray-800::-webkit-scrollbar-thumb { background-color: #a0aec0; border-radius: 4px; }
 }
 
-/* Code blocks follow light and dark mode. Outside the layer, where Tailwind
-   would drop them: Astro adds the class, so no file here mentions it */
-.astro-code,
-.astro-code span {
-  color: var(--shiki-light);
-}
-.dark .astro-code,
-.dark .astro-code span {
-  color: var(--shiki-dark);
+/* Code in the colours of the theme. They are mixed with the text colour, so they can be read
+   in all of them. In the notes Astro colours the code, in the Lab CodeView.tsx does */
+body {
+  --astro-code-foreground: rgb(var(--foreground));
+  --astro-code-background: rgba(var(--foreground), 0.05);
+  --astro-code-token-comment: rgba(var(--foreground), 0.78);
+  --astro-code-token-string: color-mix(in srgb, var(--own) 80%, rgb(var(--foreground)));
+  --astro-code-token-string-expression: var(--astro-code-token-string);
+  --astro-code-token-constant: var(--astro-code-token-string);
+  --astro-code-token-link: var(--astro-code-token-string);
+  --astro-code-token-keyword: color-mix(in srgb, rgb(var(--color)) 50%, rgb(var(--foreground)));
+  --astro-code-token-function: color-mix(in srgb, rgb(var(--color-nvim-blue)) 35%, rgb(var(--foreground)));
+  --astro-code-token-parameter: var(--astro-code-foreground);
+  --astro-code-token-punctuation: var(--astro-code-foreground);
 }
 
 ::-webkit-scrollbar {

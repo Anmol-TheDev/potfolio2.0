@@ -1,6 +1,7 @@
 ---
 // Layout for the notes in src/pages/lab. To add one, copy a note and change its text
 import type { MarkdownLayoutProps } from "astro";
+import { ScrollspyTOC } from "@/components/lab/ScrollspyTOC";
 import Columns from "./Columns.astro";
 
 type Props = MarkdownLayoutProps<{ title: string; description: string }>;
@@ -10,42 +11,47 @@ const { title, description } = frontmatter;
 ---
 
 <Columns title={`${title} | Anmol Singh`} {description} path={url}>
-  <article class="note max-w-prose" data-x={`${url?.split("/").pop()}.mdx`}>
-    <h2 class="text-balance text-3xl text-skin-base">{title}</h2>
-    <slot />
-    <p>
-      <a href="/lab#lab" data-ccursor>Back to the Lab</a>
-    </p>
-  </article>
+  {/* The contents list needs room next to the text, so it's only there on wide screens */}
+  <div>
+    <ScrollspyTOC client:media="(min-width: 1280px)" className="!gap-10 !p-0 lg:max-xl:[&>aside]:hidden">
+      <div class="note max-w-prose" data-x={`${url?.split("/").pop()}.mdx`}>
+        <h2 class="text-balance text-3xl text-foreground">{title}</h2>
+        <slot />
+        <p>
+          <a href="/lab#lab" data-ccursor>Back to the Lab</a>
+        </p>
+      </div>
+    </ScrollspyTOC>
+  </div>
 </Columns>
 
 <style is:global>
   .note :is(p, li) {
     margin-top: 1rem;
     line-height: 1.75;
-    color: rgb(var(--color-text-muted));
+    color: rgba(var(--foreground), 0.8);
   }
   .note h3 {
     margin-top: 2.5rem;
     font-size: 1.25rem;
+    color: rgb(var(--foreground));
   }
   .note a {
-    color: rgb(var(--color-text-base));
+    color: rgb(var(--foreground));
     text-decoration: underline dotted;
     text-underline-offset: 4px;
   }
   .note :not(pre) > code {
     padding: 0.1em 0.35em;
     font-size: 0.875em;
-    color: rgb(var(--color-text-base));
-    background: rgb(var(--color-button-muted));
+    color: rgb(var(--foreground));
+    background: rgba(var(--foreground), 0.1);
   }
   .note pre {
     margin-top: 1.25rem;
     padding: 1.25rem;
     font-size: 0.8125rem;
     line-height: 1.7;
-    background: rgba(var(--color-button-muted), 0.5);
-    box-shadow: 0 0 0 1px rgb(var(--muted));
+    box-shadow: 0 0 0 1px rgba(var(--foreground), 0.15);
   }
 </style>

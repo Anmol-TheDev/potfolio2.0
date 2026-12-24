@@ -23,7 +23,9 @@ type Particles = ParticleCanvas & {
   stopAnimation(): void;
 };
 
-export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The server renders the Lab too, and has no matchMedia
+export const reducedMotion =
+  !import.meta.env.SSR && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Draws the photo as a square, with the same crop as on the page */
 export function drawSquare(
