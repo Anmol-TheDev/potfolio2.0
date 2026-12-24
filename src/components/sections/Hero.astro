@@ -11,10 +11,11 @@ const { city, region, address } = location
     <section
       id="about"
       aria-label="About me"
-      class="group flex gap-2 flex-col rounded-3xl bg-skin-muted sm:bg-skin-button-muted p-4 transition-all  sm:hover:bg-skin-muted print:gap-0 print:p-2"
+      class="group relative flex gap-2 flex-col rounded-3xl bg-skin-muted sm:bg-skin-button-muted p-4 transition-all  sm:hover:bg-skin-muted print:gap-0 print:p-2"
     >
+      <div class="dots absolute inset-0 overflow-hidden rounded-3xl print:hidden" aria-hidden="true"></div>
       <div
-        class="flex items-center text-center gap-4 print:gap-1"
+        class="above-dots flex items-center text-center gap-4 print:gap-1"
       >
         <figure class='print:hidden'>
           <img
@@ -41,7 +42,7 @@ const { city, region, address } = location
           </div>
         </div>
       </div>
-      <div data-ccursor="noPadding" class='flex w-max gap-2 py-1 px-2 text-sm text-skin-muted'>
+      <div data-ccursor="noPadding" class='above-dots flex w-max gap-2 py-1 px-2 text-sm text-skin-muted'>
         <Icon class='print:hidden sm:group-hover:text-skin-hue' name='mdi:world' width={20} height={20} />
         {address}, {city}, {region}
       </div>
@@ -95,7 +96,23 @@ const { city, region, address } = location
   </div>
 </Section>
 
+<script>
+  import "@/scripts/portrait.ts";
+</script>
+
 <style>
+  /* portrait.ts draws the photo with ParticleFX on a canvas over the whole card.
+     Without it, or with reduced motion, the photo simply stays */
+  .above-dots {
+    position: relative;
+  }
+  .has-dots .above-dots {
+    pointer-events: none;
+  }
+  .has-dots img {
+    opacity: 0;
+  }
+
   /* The links sit like the dots on a die: two, one, two */
   @media (min-width: 640px) {
     .social-links {
@@ -152,7 +169,8 @@ const { city, region, address } = location
   }
 
   img {
-    @apply aspect-square w-32 rounded-2xl bg-cover;
+    @apply aspect-square w-32 rounded-2xl object-cover;
+    object-position: 50% 29%;
   }
 
   span {

@@ -170,6 +170,12 @@ const breadcrumbSchema = {
         document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
         const palette = localStorage.getItem('data-theme');
         if (palette) document.body.dataset.theme = palette;
+
+        // Intro animations play on arrival and on reload, not when moving between pages
+        const [entry] = performance.getEntriesByType('navigation');
+        const returning = sessionStorage.getItem('visited') && entry?.type !== 'reload';
+        document.documentElement.classList.toggle('returning', Boolean(returning));
+        sessionStorage.setItem('visited', 'true');
       } catch {}
     </script>
     <div class="scroll-progress print:hidden" aria-hidden="true"></div>
