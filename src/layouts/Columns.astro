@@ -26,7 +26,7 @@ const tabs = [
 
 <Layout {title} {description} {path}>
   <main
-    class="relative grid h-full max-w-7xl gap-12 p-8 max-sm:py-16 md:min-h-screen md:grid-cols-6 md:p-16 xl:gap-24 text-skin-base print:gap-4"
+    class="relative grid h-full max-w-7xl gap-12 p-8 max-sm:py-16 md:min-h-screen md:grid-cols-6 md:p-16 xl:gap-24 text-skin-base print:gap-4 print:py-4"
   >
     <div
       class="side-column slide-enter space-y-6 ease-in md:col-span-2 print:grid print:grid-cols-5 print:space-y-0 md:sticky top-0 self-start h-min"
@@ -50,7 +50,7 @@ const tabs = [
       <NeovimButton />
     </div>
     <div
-      class="slide-enter-content min-w-0 space-y-12 md:col-span-4 print:grid print:grid-cols-5 print:grid-flow-row print:gap-2 print:space-y-0"
+      class="slide-enter-content min-w-0 space-y-12 md:col-span-4 print:grid print:grid-cols-5 print:grid-flow-row-dense print:gap-2 print:space-y-0"
     >
       {/* Links to a page end in this id, so phones open it below the left column */}
       <nav
