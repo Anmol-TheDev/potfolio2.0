@@ -218,6 +218,8 @@
 
   body {
     @apply bg-nvim-bg text-nvim-fg font-mono;
+    /* Green marks my own work: the Lab and X-ray */
+    --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 60%, black);
 
     .c-cursor {
       position: fixed;
@@ -226,6 +228,10 @@
       border-radius: 200px;
       @apply bg-skin-hue/20;
     }
+  }
+
+  .dark body {
+    --own: rgb(var(--color-nvim-green));
   }
 
   /* Set by main.ts only when the custom cursor is running */
@@ -348,6 +354,17 @@
 
   .scrollbar-thin::-webkit-scrollbar { height: 10px; }
   .scrollbar-thumb-gray-800::-webkit-scrollbar-thumb { background-color: #a0aec0; border-radius: 4px; }
+}
+
+/* Code blocks follow light and dark mode. Outside the layer, where Tailwind
+   would drop them: Astro adds the class, so no file here mentions it */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark);
 }
 
 ::-webkit-scrollbar {

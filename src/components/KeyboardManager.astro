@@ -114,6 +114,7 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
       },
     },
     ...[
+      ['lab', 'B'],
       ['projects', 'J'],
       ['skills', 'S'],
       ['education', 'D'],
@@ -124,7 +125,11 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
       hotkey: `ctrl+${letter}`,
       section: 'Navigate',
-      handler: () => document.getElementById(target)?.scrollIntoView(),
+      handler: () => {
+        const section = document.getElementById(target)
+        if (section) section.scrollIntoView()
+        else location.assign(target === 'lab' ? '/lab#lab' : `/#${target}`)
+      },
     })),
     ...data,
   ])

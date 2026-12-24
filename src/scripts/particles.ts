@@ -14,6 +14,7 @@ interface Dot {
 // The library has these at runtime, but its types leave them out
 type Particles = ParticleCanvas & {
   canvas: HTMLCanvasElement;
+  img: HTMLImageElement;
   particles: Dot[];
   origins: { x: number; y: number }[];
   mouse: { active: boolean };
@@ -24,20 +25,45 @@ type Particles = ParticleCanvas & {
 
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Draws the photo as a square, with the same crop as on the page */
+export function drawSquare(
+  pen: CanvasRenderingContext2D,
+  photo: HTMLImageElement,
+  x: number,
+  y: number,
+  size: number,
+) {
+  const { naturalWidth: width, naturalHeight: height } = photo;
+  const side = Math.min(width, height);
+  pen.drawImage(photo, (width - side) / 2, (height - side) * 0.29, side, side, x, y, size, size);
+}
+
 /**
  * Draws an image with ParticleFX. The dots only move while someone plays with
- * them, so an open tab doesn't keep the processor busy.
+ * them, so an open tab doesn't keep the processor busy. With reduced motion
+ * they never move.
  */
 export async function drawWithDots(box: HTMLElement, options: ParticleCanvasOptions) {
   const fx = createParticleCanvas(box, {
     particleShape: "circle",
     gravity: 0.1,
-    noise: 2,
+    noise: reducedMotion ? 0 : 2,
     clickStrength: 0,
     ...options,
   }) as Particles;
+  const loaded = () =>
+    new Promise((done) => fx.img.addEventListener("load", done, { once: true }));
   let timer: ReturnType<typeof setTimeout>;
   let check = 0;
+
+  // Puts every dot straight in its place
+  const settle = () => {
+    fx.particles.forEach((dot, i) => {
+      const { x, y } = fx.origins[i];
+      Object.assign(dot, { x, y, vx: 0, vy: 0 });
+    });
+    fx.startAnimation();
+  };
 
   const wake = () => {
     clearTimeout(timer);
@@ -66,6 +92,17 @@ export async function drawWithDots(box: HTMLElement, options: ParticleCanvasOpti
     }, 1200);
   };
 
+  // Shows a new drawing, then goes quiet again
+  const show = () => {
+    if (reducedMotion) {
+      settle();
+      fx.stopAnimation();
+    } else {
+      wake();
+      rest();
+    }
+  };
+
   // Blows the dots away from a point. They fly home by themselves
   const push = (x: number, y: number) => {
     for (const dot of fx.particles) {
@@ -78,24 +115,26 @@ export async function drawWithDots(box: HTMLElement, options: ParticleCanvasOpti
     }
   };
 
-  box.addEventListener("pointerenter", wake);
-  box.addEventListener("pointerleave", rest);
-  box.addEventListener("click", ({ clientX, clientY }) => {
-    const { left, top, width } = box.getBoundingClientRect();
-    const scale = fx.canvas.width / width;
-    push((clientX - left) * scale, (clientY - top) * scale);
-  });
+  if (!reducedMotion) {
+    box.addEventListener("pointerenter", wake);
+    box.addEventListener("pointerleave", rest);
+    box.addEventListener("click", ({ clientX, clientY }) => {
+      const { left, top, width } = box.getBoundingClientRect();
+      const scale = fx.canvas.width / width;
+      push((clientX - left) * scale, (clientY - top) * scale);
+    });
+  }
 
-  // The library builds its dots once the image has loaded
-  while (!fx.getParticleCount()) await new Promise(requestAnimationFrame);
-  rest();
+  await loaded();
+  show();
 
   return {
     fx,
-    update(next: ParticleCanvasOptions) {
+    settle,
+    async update(next: ParticleCanvasOptions) {
       fx.updateConfig(next);
-      wake();
-      rest();
+      if (next.imageSrc) await loaded();
+      show();
     },
     scatter() {
       wake();

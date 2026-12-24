@@ -8,14 +8,14 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
-  canonicalURL?: string;
+  path?: string;
   keywords?: string[];
 }
 
 const { 
   title,
   image = CV.basics.image,
-  canonicalURL = CV.basics.url,
+  path,
   keywords = [
     "Anmol Singh",
     "AJ Dev",
@@ -39,11 +39,13 @@ const {
 
 const { url, theme, name, location } = CV.basics;
 const { city, region } = location;
+const canonicalURL = path ? new URL(path, url).href : url;
 // Social previews and structured data need an absolute image URL
 const absoluteImage = new URL(image, url).href;
 
 // Create a more detailed description
 const detailedDescription = `Anmol Singh (AJ Dev), Frontend Developer. I build responsive e-commerce and logistics platforms with React, Next.js and TypeScript. See my experience, projects and contact info.`;
+const { description = detailedDescription } = Astro.props;
 
 // Create structured data for better SEO
 const structuredData = {
@@ -114,7 +116,7 @@ const breadcrumbSchema = {
     <!-- Primary Meta Tags -->
     <title>{title}</title>
     <meta name="title" content={title} />
-    <meta name="description" content={detailedDescription} />
+    <meta name="description" content={description} />
     <meta name="author" content={name} />
     <meta name="keywords" content={keywords.join(", ")} />
     <meta name="geo.region" content="IN-HR" />
@@ -132,9 +134,9 @@ const breadcrumbSchema = {
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={url} />
+    <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={detailedDescription} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={absoluteImage} />
     <meta property="og:site_name" content={`${name}'s Portfolio`} />
     <meta property="og:locale" content="en_IN" />
@@ -142,9 +144,9 @@ const breadcrumbSchema = {
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:domain" content={url.split("//")[1] ?? ""} />
-    <meta name="twitter:url" content={url} />
+    <meta name="twitter:url" content={canonicalURL} />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={detailedDescription} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteImage} />
     <meta name="twitter:creator" content={CV.basics.profiles.find(p => p.network === 'X / Twitter')?.username} />
     

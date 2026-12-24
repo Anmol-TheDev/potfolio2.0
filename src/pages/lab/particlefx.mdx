@@ -1,0 +1,58 @@
+---
+layout: ../../layouts/Note.astro
+title: How ParticleFX turns an image into particles
+description: The three steps behind ParticleFX, the npm library that draws the portrait on this site.
+---
+
+import ParticleSteps from "@/components/lab/ParticleSteps.astro";
+
+export const prerender = true;
+
+ParticleFX is my npm library for turning any image into particles. It draws on a plain canvas and has no dependencies. The portrait on this site runs on it, and three steps make it work.
+
+<ParticleSteps />
+
+### 1. Read the image
+
+The image is first drawn on a canvas that never shows up on the page. From there, `getImageData` gives the colour of every pixel.
+
+### 2. Keep one pixel in every few
+
+Moving every pixel on every frame would be too much work. So the library takes one pixel every `particleGap` pixels, 4 by default, and skips the ones that are fully transparent. That is why a logo or a word keeps its shape.
+
+Each pixel that stays becomes a dot with a colour and a home. Half the gap means four times as many dots.
+
+### 3. Pull every dot home
+
+This runs for each dot, on each frame:
+
+```js
+// The farther from home, the stronger the pull
+dot.vx += (home.x - dot.x) * 0.02 * speed;
+dot.vy += (home.y - dot.y) * 0.02 * speed;
+
+// Lose some speed, or the dot would swing forever
+dot.vx *= damping;
+dot.vy *= damping;
+
+dot.x += dot.vx;
+dot.y += dot.vy;
+```
+
+The pointer does the opposite: it pushes dots away, and the closest ones get the hardest push. Once a dot is almost home and almost still, it snaps into place.
+
+### Use it yourself
+
+```js
+import { createParticleCanvas } from "package-particlefx";
+
+createParticleCanvas(document.querySelector("#logo"), {
+  imageSrc: "/logo.png",
+  width: 600,
+  height: 300,
+  particleGap: 4,
+  mouseForce: 30,
+});
+```
+
+You can [try it with your own word in the Lab](/lab#lab), or get it from [npm](https://www.npmjs.com/package/package-particlefx) and read the code on [GitHub](https://github.com/Anmol-TheDev/package-particleFx).

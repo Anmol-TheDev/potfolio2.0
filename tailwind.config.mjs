@@ -22,6 +22,7 @@ module.exports = {
         'blue': '#5fafd7',
         'green': '#87d787',
         'nvim-statusline': '#303030',
+        own: 'var(--own)',
         skin: {
           hue: withOpacity("--color"),
           muted: withOpacity("--muted"),

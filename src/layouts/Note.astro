@@ -1,0 +1,51 @@
+---
+// Layout for the notes in src/pages/lab. To add one, copy a note and change its text
+import type { MarkdownLayoutProps } from "astro";
+import Columns from "./Columns.astro";
+
+type Props = MarkdownLayoutProps<{ title: string; description: string }>;
+
+const { frontmatter, url } = Astro.props;
+const { title, description } = frontmatter;
+---
+
+<Columns title={`${title} | Anmol Singh`} {description} path={url}>
+  <article class="note max-w-prose">
+    <h2 class="text-balance text-3xl text-skin-base">{title}</h2>
+    <slot />
+    <p>
+      <a href="/lab#lab" data-ccursor>Back to the Lab</a>
+    </p>
+  </article>
+</Columns>
+
+<style is:global>
+  .note :is(p, li) {
+    margin-top: 1rem;
+    line-height: 1.75;
+    color: rgb(var(--color-text-muted));
+  }
+  .note h3 {
+    margin-top: 2.5rem;
+    font-size: 1.25rem;
+  }
+  .note a {
+    color: rgb(var(--color-text-base));
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+  .note :not(pre) > code {
+    padding: 0.1em 0.35em;
+    font-size: 0.875em;
+    color: rgb(var(--color-text-base));
+    background: rgb(var(--color-button-muted));
+  }
+  .note pre {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    background: rgba(var(--color-button-muted), 0.5);
+    box-shadow: 0 0 0 1px rgb(var(--muted));
+  }
+</style>

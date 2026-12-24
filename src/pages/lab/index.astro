@@ -1,0 +1,29 @@
+---
+import ActionBar from "@/components/lab/ActionBar.astro";
+import CodeFold from "@/components/lab/CodeFold.astro";
+import Playground from "@/components/lab/Playground.astro";
+import ThemeCarousel from "@/components/lab/ThemeCarousel.astro";
+import Section from "@/components/Section.astro";
+import Columns from "@/layouts/Columns.astro";
+
+export const prerender = true;
+---
+
+<Columns
+  title="Lab | Anmol Singh"
+  description="Live components by Anmol Singh: ParticleFX, a tilted 3D carousel, action bar motion and an expandable code block."
+  path="/lab"
+>
+  <Section title="Components I built">
+    <p class="max-w-prose text-sm text-skin-muted">
+      They run live on this page. Each one links to its code or to the pull request that got it
+      merged.
+    </p>
+    <div class="mt-4 grid gap-3 lg:grid-cols-2">
+      <Playground />
+      <ThemeCarousel />
+      <ActionBar />
+      <CodeFold />
+    </div>
+  </Section>
+</Columns>

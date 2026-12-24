@@ -1,4 +1,4 @@
-import { drawWithDots, reducedMotion } from "./particles";
+import { drawSquare, drawWithDots, reducedMotion } from "./particles";
 
 const card = document.querySelector<HTMLElement>("#about")!;
 const photo = card.querySelector("img")!;
@@ -20,19 +20,7 @@ const paint = () => {
   pen.beginPath();
   pen.roundRect(x, y, size, size, 16 * SCALE);
   pen.clip();
-  // The same square crop that object-cover gives the photo
-  const side = Math.min(photo.naturalWidth, photo.naturalHeight);
-  pen.drawImage(
-    photo,
-    (photo.naturalWidth - side) / 2,
-    (photo.naturalHeight - side) * 0.29,
-    side,
-    side,
-    x,
-    y,
-    size,
-    size,
-  );
+  drawSquare(pen, photo, x, y, size);
 
   return {
     imageSrc: canvas.toDataURL(),
@@ -44,7 +32,7 @@ const paint = () => {
 
 async function start() {
   await photo.decode();
-  const { fx, update } = await drawWithDots(card.querySelector<HTMLElement>(".dots")!, {
+  const { fx, settle, update } = await drawWithDots(card.querySelector<HTMLElement>(".dots")!, {
     ...paint(),
     mouseForce: 26,
   });
@@ -58,14 +46,15 @@ async function start() {
   card.addEventListener("pointerleave", tint);
 
   // Fly in on arrival, but start in place when someone moves between pages
-  const returning = document.documentElement.classList.contains("returning");
-  fx.particles.forEach((dot, i) => {
-    const home = fx.origins[i];
-    dot.x = returning ? home.x : Math.random() * fx.canvas.width;
-    dot.y = returning ? home.y : Math.random() * fx.canvas.height;
-  });
-  // Draws right away, so the photo never swaps to an old frame
-  fx.startAnimation();
+  if (document.documentElement.classList.contains("returning")) settle();
+  else {
+    for (const dot of fx.particles) {
+      dot.x = Math.random() * fx.canvas.width;
+      dot.y = Math.random() * fx.canvas.height;
+    }
+    // Draws right away, so the photo never swaps to an old frame
+    fx.startAnimation();
+  }
   card.classList.add("has-dots");
 
   const size = () => `${card.offsetWidth}x${card.offsetHeight}`;

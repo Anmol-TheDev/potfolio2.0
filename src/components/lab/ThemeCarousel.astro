@@ -1,0 +1,72 @@
+---
+import Card from "./Card.astro";
+import { themeImages } from "./themes";
+import { TiltedCarousel } from "./TiltedCarousel";
+
+// Each row starts with another theme
+const images = [0, 3, 5].flatMap((start) => [
+  ...themeImages.slice(start),
+  ...themeImages.slice(0, start),
+]);
+---
+
+<Card
+  title="Tilted carousel"
+  links={[
+    {
+      label: "Merged in Aether UI",
+      href: "https://github.com/pantharshit007/aether-ui/pull/40",
+      merged: true,
+    },
+  ]}
+>
+  <div slot="stage" id="theme-carousel" aria-hidden="true">
+    <TiltedCarousel
+      {images}
+      rows={3}
+      multiplier={1}
+      pauseOnHover
+      className="h-60 [&>div]:!-left-16 [&>div]:!-top-24"
+      imageClassName="h-32 w-24 rounded-xl shadow-lg"
+    />
+  </div>
+  <p class="text-pretty text-sm text-skin-muted">
+    Rows of cards drift past in 3D and pause when you hover. These cards are the colour themes of
+    this site: click one to use it.
+  </p>
+</Card>
+
+<script>
+  document.getElementById("theme-carousel")!.addEventListener("click", ({ target }) => {
+    if (!(target instanceof HTMLImageElement)) return;
+    const select = document.querySelector<HTMLSelectElement>("#themeSelect")!;
+    select.value = target.alt;
+    select.dispatchEvent(new Event("change"));
+  });
+</script>
+
+<style is:global>
+  @keyframes scroll-left {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes scroll-right {
+    from {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes scroll-bidirectional {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .carousel-row {
+    width: max-content;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-row {
+      animation: none !important;
+    }
+  }
+</style>

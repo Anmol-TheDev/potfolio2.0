@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  title: string;
+  links: { label: string; href: string; merged?: boolean }[];
+  class?: string;
+}
+
+const { title, links, class: className } = Astro.props;
+---
+
+<article
+  data-reveal
+  class:list={[
+    "flex min-w-0 flex-col overflow-hidden rounded-md bg-skin-button-muted/50 shadow-sm ring-1 ring-skin-muted",
+    className,
+  ]}
+>
+  <div class="relative overflow-hidden !rounded-none bg-skin-fill">
+    <slot name="stage" />
+  </div>
+  <div class="flex flex-1 flex-col gap-2 p-5">
+    <h3 class="text-lg text-skin-base">{title}</h3>
+    <slot />
+    <ul class="mt-auto flex flex-wrap gap-x-5 pt-2">
+      {
+        links.map(({ label, href, merged }) => (
+          <li>
+            <a
+              {href}
+              data-ccursor
+              target={href.startsWith("/") ? undefined : "_blank"}
+              rel="noopener"
+              class:list={[
+                "flex items-center gap-1.5 py-1.5 text-sm underline decoration-dotted underline-offset-4",
+                merged ? "text-own" : "text-skin-base",
+              ]}
+            >
+              {merged && <Icon name="ri:git-merge-line" width={16} height={16} />}
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</article>
