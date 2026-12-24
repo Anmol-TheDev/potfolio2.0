@@ -10,7 +10,7 @@ const { title, description } = frontmatter;
 ---
 
 <Columns title={`${title} | Anmol Singh`} {description} path={url}>
-  <article class="note max-w-prose">
+  <article class="note max-w-prose" data-x={`${url?.split("/").pop()}.mdx`}>
     <h2 class="text-balance text-3xl text-skin-base">{title}</h2>
     <slot />
     <p>

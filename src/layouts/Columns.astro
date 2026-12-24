@@ -1,5 +1,6 @@
 ---
 // Every page in the two-column design: the same left column, the page on the right
+import { Icon } from "astro-icon/components";
 import Layout from "@layouts/Layout.astro";
 
 import About from "@/components/sections/About.astro";
@@ -7,6 +8,7 @@ import Hero from "@/components/sections/Hero.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 import ThemeSwitch from "@/components/ThemeSwitch.astro";
 import NeovimButton from "@/components/neovim/Button.astro";
+import Xray from "@/components/Xray.astro";
 
 interface Props {
   title: string;
@@ -31,7 +33,20 @@ const tabs = [
     >
       <Hero className="col-span-2" />
       <About className="col-span-3" />
-      <ThemeSwitch />
+      <div class="flex items-center gap-3 print:hidden">
+        <ThemeSwitch />
+        <button
+          id="xray"
+          type="button"
+          data-ccursor
+          aria-pressed="false"
+          title="See what this page is made of, and who made it"
+          class="flex items-center gap-1.5 rounded-md border border-solid border-own px-3 py-1.5 font-mono text-sm font-bold text-own transition-colors aria-pressed:bg-own aria-pressed:text-[rgb(var(--color-fill))]"
+        >
+          <Icon name="ri:qr-scan-2-line" width={16} height={16} />
+          X-ray
+        </button>
+      </div>
       <NeovimButton />
     </div>
     <div
@@ -64,6 +79,7 @@ const tabs = [
       <slot />
     </div>
   </main>
+  <Xray />
   <KeyboardManager />
 </Layout>
 

@@ -6,6 +6,8 @@ This is a personal portfolio website built with Astro, TypeScript, and Tailwind 
 
 *   **Neovim-inspired theme:** A unique theme that mimics the look and feel of the Neovim editor.
 *   **Multiple Sections:** Includes sections for About, Experience, Education, Skills, and Projects.
+*   **Lab:** `/lab` runs my own components live. Each note about one is an MDX file in `src/pages/lab/`.
+*   **X-ray mode:** Labels every part of a page with its name, size and author. Give a component `data-x="Its name"` to label it.
 *   **Responsive Design:** The website is designed to be responsive and work on all devices.
 *   **Live CV:** The portfolio data is sourced from a `cv.json` file, making it easy to update.
 

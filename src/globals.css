@@ -219,7 +219,7 @@
   body {
     @apply bg-nvim-bg text-nvim-fg font-mono;
     /* Green marks my own work: the Lab and X-ray */
-    --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 60%, black);
+    --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 50%, black);
 
     .c-cursor {
       position: fixed;

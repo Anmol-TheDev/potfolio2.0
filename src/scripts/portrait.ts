@@ -56,6 +56,7 @@ async function start() {
     fx.startAnimation();
   }
   card.classList.add("has-dots");
+  frame.dataset.x += `, ${fx.getParticleCount().toLocaleString("en")} dots`;
 
   const size = () => `${card.offsetWidth}x${card.offsetHeight}`;
   let drawn = size();

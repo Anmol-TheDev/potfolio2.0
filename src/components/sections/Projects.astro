@@ -5,7 +5,7 @@ import { Icon } from "astro-icon/components";
 import { projects } from "@cv";
 ---
 
-<Section className={Astro.props.className} title="Projects" id="projects">
+<Section data-x="Projects.astro" className={Astro.props.className} title="Projects" id="projects">
   <div class="grid grid-cols-1 gap-3 md:grid-cols-2 print:flex print:flex-col">
     {
       projects && projects.map(

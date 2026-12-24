@@ -3,15 +3,19 @@ import { Icon } from "astro-icon/components";
 
 interface Props {
   title: string;
+  /** What X-ray mode says about it */
+  x: string;
   links: { label: string; href: string; merged?: boolean }[];
   class?: string;
 }
 
-const { title, links, class: className } = Astro.props;
+const { title, x, links, class: className } = Astro.props;
 ---
 
 <article
   data-reveal
+  data-x={x}
+  data-by="me"
   class:list={[
     "flex min-w-0 flex-col overflow-hidden rounded-md bg-skin-button-muted/50 shadow-sm ring-1 ring-skin-muted",
     className,

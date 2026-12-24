@@ -11,13 +11,14 @@ const { city, region, address } = location
     <section
       id="about"
       aria-label="About me"
+      data-x="Hero.astro"
       class="group relative flex gap-2 flex-col rounded-3xl bg-skin-muted sm:bg-skin-button-muted p-4 transition-all  sm:hover:bg-skin-muted print:gap-0 print:p-2"
     >
       <div class="dots absolute inset-0 overflow-hidden rounded-3xl print:hidden" aria-hidden="true"></div>
       <div
         class="above-dots flex items-center text-center gap-4 print:gap-1"
       >
-        <figure class='print:hidden'>
+        <figure class='print:hidden' data-x={"Portrait\nParticleFX"} data-by="me">
           <img
             data-ccursor="lift"
             class='scale-110 sm:grayscale sm:scale-100 transition-all sm:group-hover:scale-110 sm:group-hover:grayscale-0'
@@ -53,6 +54,7 @@ const { city, region, address } = location
   <div class='flex gap-6 print:hidden'>
         <div
           aria-label="Social media"
+          data-x="Social links"
           class="social-links flex group/social flex-wrap justify-evenly sm:h-40 sm:w-40 w-full h-min rounded-3xl p-4 transition-all rotate-0 bg-skin-muted sm:bg-skin-button-muted   sm:hover:bg-skin-muted"
         >
           {
@@ -88,6 +90,8 @@ const { city, region, address } = location
         </div>
         <button
           type="button"
+          data-x={"Ctrl K menu\nby jesubohr and midudev"}
+          data-by="others"
           class="footer-button flex h-40 w-40 flex-col place-items-center rounded-3xl sm:bg-skin-muted p-4 transition-all rotate-0 bg-skin-muted  sm:hover:bg-skin-button-accent text-skin-hue sm:hover:text-skin-inverted max-sm:hidden print:hidden" data-ccursor="lift"
         >
           <Icon name='ri:command-fill' class='flex-1 w-1/2'/>

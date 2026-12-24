@@ -1,0 +1,166 @@
+---
+// X-ray mode, switched on by the button in Columns.astro. To label a component, give it
+// data-x="Its name", plus data-by="me" for my own work or data-by="others" for borrowed code.
+import { Icon } from "astro-icon/components";
+
+const link = "underline decoration-dotted underline-offset-4";
+---
+
+<aside class="xray-legend" aria-label="X-ray legend">
+  <button id="xray-off" type="button" data-ccursor aria-label="Turn X-ray off" class="absolute right-1 top-1 p-2">
+    <Icon name="mdi:close" width={16} height={16} />
+  </button>
+  <p class="flex flex-wrap gap-3 p-0.5 pr-6">
+    <span class="key" data-by="me">Built by me</span>
+    <span class="key">Page structure</span>
+    <span class="key" data-by="others">Borrowed</span>
+  </p>
+  <p>
+    Also borrowed: the plants from
+    <a class={link} href="https://github.com/antfu/antfu.me" target="_blank" rel="noopener">Anthony Fu</a>
+    and the cursor from
+    <a class={link} href="https://github.com/PavelLaptev/context-cursor" target="_blank" rel="noopener">Pavel Laptev</a>.
+  </p>
+</aside>
+
+<script>
+  import "@/scripts/xray.ts";
+</script>
+
+<style is:global>
+  .xray-legend {
+    display: none;
+  }
+
+  @media screen {
+    .xray body {
+      --line: color-mix(in srgb, var(--own) 14%, transparent);
+      /* Labels stay readable in every theme */
+      --quiet: color-mix(in srgb, rgb(var(--color-text-muted)) 50%, black);
+      --borrowed: #7c2d12;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark.xray body {
+      --quiet: color-mix(in srgb, rgb(var(--color-text-muted)) 75%, white);
+      --borrowed: #f59e0b;
+    }
+
+    /* Everything fades a little, so the labels stand out */
+    .xray main {
+      --color-text-base: var(--color-text-muted);
+    }
+    .xray main :is(img, canvas) {
+      opacity: 0.4;
+    }
+    .xray .has-dots img {
+      opacity: 0;
+    }
+
+    .xray :is([data-x], .key) {
+      --mark: var(--quiet);
+      outline: 1px solid var(--mark);
+    }
+    .xray [data-by="me"] {
+      --mark: var(--own);
+      outline-width: 2px;
+    }
+    .xray [data-by="others"] {
+      --mark: var(--borrowed);
+      outline: 2px dashed var(--mark);
+    }
+
+    .xray [data-x] {
+      position: relative;
+      background-color: transparent !important;
+    }
+    .xray section[data-x]:not([data-by], #about),
+    .xray article[data-x]:not([data-by]) {
+      outline-offset: 10px;
+    }
+    .xray [data-x]::before {
+      content: attr(data-x) " " attr(data-size);
+      position: absolute;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      width: max-content;
+      max-width: 100%;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0 0 0.5rem;
+      background: var(--mark);
+      color: rgb(var(--color-fill));
+      font: 500 0.75rem/1.5 "JetBrains Mono", monospace;
+      text-align: left;
+      white-space: pre-line;
+      pointer-events: none;
+    }
+    .xray [data-by][data-x]::before {
+      content: attr(data-x) "\a" attr(data-size);
+    }
+    /* Titles are on the left, so these labels go to the right */
+    .xray :is(section, article)[data-x]:not([data-by], #about)::before {
+      top: -10px;
+      right: -10px;
+      left: auto;
+      border-radius: 0 0 0 0.5rem;
+    }
+    .xray #about::before {
+      inset: auto 0 0 auto;
+      border-radius: 0.5rem 0 1.5rem;
+    }
+    .xray figure[data-x]::before {
+      top: 100%;
+      max-width: none;
+    }
+
+    .xray .xray-legend {
+      position: fixed;
+      z-index: 40;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 0.6rem;
+      max-width: 23rem;
+      padding: 0.9rem 1rem;
+      background: rgb(var(--color-fill));
+      box-shadow: 0 0 0 1px rgb(var(--muted)), 0 10px 30px rgb(0 0 0 / 0.25);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: var(--quiet);
+    }
+    .xray-legend .key {
+      padding: 0 0.5rem;
+      border-radius: 4px;
+      color: var(--mark);
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    /* Headings are as wide as the page here, so the labels go above the box */
+    .xray :is(section, article)[data-x]:not([data-by], #about)::before {
+      top: auto;
+      bottom: calc(100% + 10px);
+      border-radius: 0.5rem 0.5rem 0 0;
+    }
+    /* Leaves room for the menu button */
+    .xray .xray-legend {
+      right: 72px;
+      left: 10px;
+      bottom: 10px;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .xray [data-x]::before {
+      animation: xray-label 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes xray-label {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+    }
+  }
+</style>
