@@ -159,6 +159,7 @@ const contextMode = (
       backgroundImage: "none",
       filter: "blur(0px)",
     });
+    if (!cursorTarget) return;
     TweenLite.to(cursorTarget, props.transitionSpeed, {
       x: 0,
       y: 0,

@@ -120,26 +120,20 @@ import { Icon } from 'astro-icon/components'
     })
   }
 
-  // Initialize theme based on user preference or system setting
-  if (
-    localStorage.theme === 'dark' ||
-    (!('theme' in localStorage) &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
-  ) {
-    isDark = true
-    updateTheme()
-  }
-
   // Initialize data-theme based on stored value or default
-  const storedDataTheme =
-    localStorage.getItem('data-theme') ||
-    document.body.getAttribute('data-theme')!
-
-  updateDataTheme(storedDataTheme)
+  const storedDataTheme = document.body.getAttribute('data-theme')!
 
   if (themeSelect) {
     themeSelect.value = storedDataTheme
   }
+
+  // Print in light mode, then restore the chosen theme
+  window.addEventListener('beforeprint', () => {
+    document.documentElement.classList.remove('dark')
+  })
+  window.addEventListener('afterprint', () => {
+    document.documentElement.classList.toggle('dark', isDark)
+  })
 
   // Listen for changes in system color scheme
   window
@@ -147,7 +141,7 @@ import { Icon } from 'astro-icon/components'
     .addEventListener('change', e => {
       if (!('theme' in localStorage)) {
         isDark = e.matches
-        updateTheme()
+        document.documentElement.classList.toggle('dark', isDark)
       }
     })
 </script>

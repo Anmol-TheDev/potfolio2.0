@@ -9,6 +9,7 @@
     "image": "/pfp.jpg",
     "email": "anmolsingh51200@gmail.com",
     "url": "https://anmol.pro",
+    "resume": "/anmol.pdf",
     "summary": "Full Stack developer with experience building and deploying production-ready web apps in freelance teams. Delivered two client websites and worked closely with teams to create scalable, maintainable solutions.",
     "theme": "platinum",
     "location": {
@@ -38,13 +39,6 @@
         "color": "#D44638",
         "username": "anmolsingh",
         "url": "mailto:anmolsingh51200@gmail.com"
-      },
-      {
-        "network": "GitHub Stars",
-        "icon": "ri:star-line",
-        "color": "#FBBC05",
-        "username": "Star on GitHub",
-        "url": "https://github.com/Anmol-TheDev/potfolio2.0"
       }
     ]
   },
@@ -114,23 +108,33 @@
       }
     }
   ],
-  "education": [],
+  "education": [
+    {
+      "institution": "KUK University",
+      "area": "Bachelor of Computer Application",
+      "startDate": "2023-06-01",
+      "endDate": "2026-05-31"
+    }
+  ],
   "certificates": [],
   "skills": [
     {
       "name": "HTML",
+      "group": "Frontend",
       "icon": "simple-icons:html5",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend"]
     },
     {
       "name": "CSS",
+      "group": "Frontend",
       "icon": "ri:css3-fill",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "Responsive Design"]
     },
     {
       "name": "Tailwind",
+      "group": "Frontend",
       "icon": "mdi:tailwind",
       "level": "Advanced",
       "keywords": [
@@ -142,6 +146,7 @@
     },
     {
       "name": "Bootstrap",
+      "group": "Frontend",
       "icon": "simple-icons:bootstrap",
       "level": "Intermediate",
       "keywords": [
@@ -153,12 +158,14 @@
     },
     {
       "name": "JavaScript",
+      "group": "Frontend",
       "icon": "simple-icons:javascript",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "Backend", "Fullstack"]
     },
     {
       "name": "TypeScript",
+      "group": "Frontend",
       "icon": "simple-icons:typescript",
       "level": "Advanced",
       "keywords": [
@@ -170,108 +177,126 @@
     },
     {
       "name": "Next-Js",
+      "group": "Frontend",
       "icon": "simple-icons:nextdotjs",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "SSR", "Static Generation"]
     },
     {
       "name": "Astro",
+      "group": "Frontend",
       "icon": "simple-icons:astro",
       "level": "Intermediate",
       "keywords": ["Web Development", "Frontend", "SSR", "Static Generation"]
     },
     {
       "name": "React",
+      "group": "Frontend",
       "icon": "simple-icons:react",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "Static Generation"]
     },
     {
       "name": "Go-lang",
+      "group": "Backend",
       "icon": "simple-icons:go",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "Static Generation"]
     },
     {
       "name": "Gin",
+      "group": "Backend",
       "icon": "simple-icons:gin",
       "level": "Advanced",
       "keywords": ["Web Development", "Frontend", "Static Generation"]
     },
     {
       "name": "Node",
+      "group": "Backend",
       "icon": "ri:nodejs-line",
       "level": "Intermediate",
       "keywords": ["Web Development", "Backend", "JavaScript", "Server"]
     },
     {
       "name": "PNPM",
+      "group": "Tools",
       "icon": "simple-icons:pnpm",
       "level": "Beginner",
       "keywords": ["Package Manager", "Web Development", "Frontend", "Backend"]
     },
     {
       "name": "Java",
+      "group": "Backend",
       "icon": "ri:java-line",
       "level": "Intermediate",
       "keywords": ["Web Development", "Backend"]
     },
     {
       "name": "MongoDB",
+      "group": "Backend",
       "icon": "simple-icons:mongodb",
       "level": "Beginner",
       "keywords": ["Databases", "File", "Data Storage", "Backend"]
     },
     {
       "name": "PostgreSQL",
+      "group": "Backend",
       "icon": "simple-icons:postgresql",
       "level": "Intermediate",
       "keywords": ["Backend", "Databases", "SQL", "Relational Database"]
     },
     {
       "name": "Git",
+      "group": "Tools",
       "icon": "mdi:git",
       "level": "Advanced",
       "keywords": ["Version Control", "Collaboration", "Source Code"]
     },
     {
       "name": "GitHub",
+      "group": "Tools",
       "icon": "mdi:github",
       "level": "Advanced",
       "keywords": ["Version Control", "Collaboration", "Source Code", "Git"]
     },
     {
       "name": "AWS",
+      "group": "Tools",
       "icon": "simple-icons:amazonaws",
       "level": "Beginner",
       "keywords": ["Cloud Computing", "Backend", "Infrastructure"]
     },
     {
       "name": "Docker",
+      "group": "Tools",
       "icon": "mdi:docker",
       "level": "Intermediate",
       "keywords": ["Virtual Environments", "Backend"]
     },
     {
       "name": "Shell",
+      "group": "Tools",
       "icon": "simple-icons:shell",
       "level": "Beginner",
       "keywords": ["Scripting", "Automation"]
     },
     {
       "name": "Linux",
+      "group": "Tools",
       "icon": "simple-icons:linux",
       "level": "Intermediate",
       "keywords": ["OS", "Scripting", "Automation"]
     },
     {
       "name": "Swagger",
+      "group": "Tools",
       "icon": "simple-icons:swagger",
       "level": "Beginner",
       "keywords": ["API", "Documentation", "Web Development", "Backend"]
     },
     {
       "name": "Postman",
+      "group": "Tools",
       "icon": "simple-icons:postman",
       "level": "Intermediate",
       "keywords": ["API", "Testing", "Web Development", "Backend"]
@@ -292,6 +317,7 @@
       "name": "DealAmaze",
       "isActive": true,
       "description": "A comprehensive eCommerce platform similar to Amazon, featuring full functionality for both sellers and consumers with advanced product management and seamless shopping experience.",
+      "role": "Built and maintained the frontend: product listing grids, dynamic filters, cart, wishlist and checkout.",
       "highlights": [
         "🛒 Multi-vendor Marketplace",
         "📦 Advanced Order Management",
@@ -315,6 +341,7 @@
       "name": "GoTruks (UBL)",
       "isActive": true,
       "description": "A smart logistics and transport booking platform for Dubai-based clients, enabling seamless truck booking and shipment management across the Middle East with real-time tracking.",
+      "role": "Built the shipper and transporter portals, with multi-step booking and shipment tracking dashboards.",
       "highlights": [
         "🚛 Smart Truck Booking System",
         "📍 Real-time GPS Tracking",
@@ -336,7 +363,7 @@
     },
     {
       "name": "ParticleFX",
-      "isActive": true,
+      "isActive": false,
       "description": "A zero-dependency JavaScript library to create interactive particle effects from images using canvas. Easily works with React, Vue, or plain HTML. Customize animations, physics, and user interactions.",
       "highlights": [
         "🖼️ Turn Images into Particles",
@@ -354,11 +381,12 @@
         "CanvasAPI": "mdi:draw",
         "HTML5": "simple-icons:html5"
       },
+      "github": "https://github.com/Anmol-TheDev/package-particleFx",
       "url": "https://particlefx.anmol.pro"
     },
     {
       "name": "Music WebApp",
-      "isActive": true,
+      "isActive": false,
       "description": "A fun and smooth music streaming app where users can discover, play, and enjoy their favorite songs anytime. It features playlists, search, and seamless audio playback for a great listening experience.",
       "highlights": [
         "🔥 Firebase Integration",

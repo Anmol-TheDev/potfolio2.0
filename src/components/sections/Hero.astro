@@ -2,7 +2,7 @@
 import { basics } from '@cv'
 import Section from '@/components/Section.astro'
 import { Icon } from 'astro-icon/components'
-const { name, animated_secondary_initial_label, animated_main_label,image, location, email } = basics
+const { name, animated_secondary_initial_label, animated_secondary_final_label, animated_main_label, image, location, email, resume } = basics
 const { city, region, address } = location
 ---
 
@@ -31,15 +31,10 @@ const { city, region, address } = location
           <div class="overflow-hidden mt-1">
             <div class="font-roboto-condensed font-bold lowercase text-xl lg:text-[1rem] lg:leading-[1rem]">
               <div data-ccursor="noPadding"  class=" p-1 group/subtitle relative flex gap-1  transition-all">
-                <p class="  font-roboto-condensed font-medium lowercase text-xl lg:text-[1rem] lg:leading-[1rem]">
-                  {animated_secondary_initial_label}
-                </p>
-            
-                <!-- <div class="absolute inset-x-0 top-0 w-max translate-y-16 transition-all duration-450 ease-in-out group-hover/subtitle:translate-y-0">
-                  <p class="font-roboto-condensed font-bold lowercase text-xl lg:text-[1rem] lg:leading-[1rem] bg-clip-text ">
-                    {animated_secondary_final_label}
-                  </p>
-                </div> -->
+                <div class="role-swap">
+                  <p class="font-medium text-xl lg:text-[1rem] lg:leading-[1rem]">{animated_secondary_initial_label}</p>
+                  <p class="font-medium text-xl lg:text-[1rem] lg:leading-[1rem]" aria-hidden="true">{animated_secondary_final_label}</p>
+                </div>
                 <p>{animated_main_label}</p>
               </div>
             </div>
@@ -68,6 +63,7 @@ const { city, region, address } = location
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label={`${network} (opens in a new tab)`}
+                  title={network}
                   data-umami-event={`${network} click`}
                   id={network}
                 >
@@ -76,17 +72,51 @@ const { city, region, address } = location
               )
             })
           }
+          <a
+            data-ccursor
+            class="flex flex-col sm:basis-1/2 items-center justify-center rounded-md hover:cursor-none"
+            href={resume}
+            target="_blank"
+            rel="noopener"
+            aria-label="Resume PDF (opens in a new tab)"
+            title="Resume"
+          >
+            <Icon name="ri:file-user-line" width={28} height={28} class="text-skin-base transition-all sm:opacity-60 sm:group-hover/social:opacity-100" />
+          </a>
         </div>
-        <div
+        <button
+          type="button"
           class="footer-button flex h-40 w-40 flex-col place-items-center rounded-3xl sm:bg-skin-muted p-4 transition-all rotate-0 bg-skin-muted  sm:hover:bg-skin-button-accent text-skin-hue sm:hover:text-skin-inverted max-sm:hidden print:hidden" data-ccursor="lift"
         >
           <Icon name='ri:command-fill' class='flex-1 w-1/2'/>
-          <p class="font-mono font-bold text-center">Open options</p>
-        </div>
+          <p class="font-mono font-bold text-center text-current">Open options</p>
+          <kbd class="mt-1 rounded bg-skin-fill px-2 py-0.5 font-mono text-xs text-skin-base">Ctrl K</kbd>
+        </button>
   </div>
 </Section>
 
 <style>
+  /* The first word of the role flips when the card is hovered */
+  .role-swap {
+    display: grid;
+    overflow: hidden;
+  }
+  .role-swap p {
+    grid-area: 1 / 1;
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .role-swap p:last-child {
+    translate: 0 120%;
+  }
+  @media (hover: hover) {
+    section:hover .role-swap p:first-child {
+      translate: 0 -120%;
+    }
+    section:hover .role-swap p:last-child {
+      translate: 0 0;
+    }
+  }
+
   .info {
     @apply print:gap-0 print:pr-0;
     
@@ -138,46 +168,3 @@ const { city, region, address } = location
     }
   }
 </style>
-
-<script>
-  const select = document.getElementById('themeSwitch') as HTMLSelectElement
-  const theme = localStorage.getItem('theme')
-  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light'
-
-  if (theme !== null) {
-    select.value = theme
-  } else {
-    select.value = systemTheme
-  }
-
-  function updateTheme(value: string) {
-    const theme = value === 'system' ? systemTheme : value
-    document.documentElement.classList.remove('light', 'dark')
-    document.documentElement.classList.add(theme)
-    localStorage.setItem('theme', value)
-  }
-
-  updateTheme(select.value)
-
-  select.addEventListener('change', (event: Event) => {
-    const select = event.target as HTMLSelectElement
-    updateTheme(select.value)
-  })
-
-  // Disable dark mode before printing
-  window.addEventListener('beforeprint', () => {
-    document.documentElement.classList.remove('dark')
-  })
-
-  // Restore dark mode after printing
-  window.addEventListener('afterprint', () => {
-    if (
-      select.value === 'dark' ||
-      (select.value === 'system' && systemTheme === 'dark')
-    ) {
-      document.documentElement.classList.add('dark')
-    }
-  })
-</script>

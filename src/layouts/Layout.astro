@@ -1,5 +1,4 @@
 ---
-import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import '../globals.css';
 import CV from "@cv";
 import Analytics from '@vercel/analytics/astro';
@@ -41,6 +40,8 @@ const {
 
 const { url, theme, name, location } = CV.basics;
 const { city, region } = location;
+// Social previews and structured data need an absolute image URL
+const absoluteImage = new URL(image, url).href;
 
 // Create a more detailed description
 const detailedDescription = `Anmol Singh (AJ Dev) - Full Stack Developer. Explore my portfolio, projects, and contact info. Frontend, backend, and more.`;
@@ -56,8 +57,8 @@ const structuredData = {
   "email": CV.basics.email,
   "alumniOf": (CV as any).education?.[0]?.institution,
   "knowsLanguage": CV.languages?.map(lang => lang.language),
-  "sameAs": CV.basics.profiles.map(profile => profile.url),
-  "image": image,
+  "sameAs": CV.basics.profiles.map(profile => profile.url).filter(link => link.startsWith("http")),
+  "image": absoluteImage,
   "description": detailedDescription,
   "address": {
     "@type": "PostalAddress",
@@ -135,7 +136,7 @@ const breadcrumbSchema = {
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={detailedDescription} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={absoluteImage} />
     <meta property="og:site_name" content={`${name}'s Portfolio`} />
     <meta property="og:locale" content="en_IN" />
     
@@ -145,7 +146,7 @@ const breadcrumbSchema = {
     <meta name="twitter:url" content={url} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={detailedDescription} />
-    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image" content={absoluteImage} />
     <meta name="twitter:creator" content={CV.basics.profiles.find(p => p.network === 'X / Twitter')?.username} />
     
     <!-- Additional meta tags -->
@@ -162,6 +163,17 @@ const breadcrumbSchema = {
     <meta name="google-site-verification" content="oi4G-5FCwNn5m9MvSyjyBxVatgwi8KT_KtVuC9Pckmg" />
   </head>
   <body data-theme={theme} class="relative bg-skin-fill font-sans">
+    <!-- Apply the saved theme before first paint, so the page doesn't flash -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
+        const palette = localStorage.getItem('data-theme');
+        if (palette) document.body.dataset.theme = palette;
+      } catch {}
+    </script>
+    <div class="scroll-progress print:hidden" aria-hidden="true"></div>
     <div class="absolute top-0 -z-10 h-full w-full print:hidden">
       <div class="absolute bottom-auto left-[20%] right-auto top-0 h-[200px] w-[200px] -translate-x-[30%] translate-y-[20%] rounded-full bg-skin-hue/10 blur-[80px] invert-0 dark:bg-white/5"></div>
     </div>

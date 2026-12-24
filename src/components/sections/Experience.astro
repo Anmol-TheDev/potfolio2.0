@@ -6,7 +6,7 @@ import { Icon } from 'astro-icon/components'
 const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
 ---
 
-<Section className={Astro.props.className} title="Experience">
+<Section className={Astro.props.className} title="Experience" id="experience">
   <ul class="flex flex-col">
     {work.map(({ name, startDate, endDate, position, summary, responsibilities,  url, skills, location, location_type }) => {
       const startYear = new Date(startDate).getFullYear()
@@ -17,19 +17,19 @@ const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
       const workedTime = `${workedYears}y : ${workedMonths}m`
       const workedDatetime = `P${workedYears}Y${workedMonths}M`
       return (
-        <li class="relative print:py-2">
+        <li class="timeline-item relative print:py-2" data-reveal>
           <div data-expanded="false" class="group relative grid pb-1 print:pb-0 transition-all print:grid-cols-1 print:gap-1 sm:grid-cols-12 sm:gap-8 md:gap-6 lg:hover:!opacity-100 expand-container">
             <div class="relative mt-1 text-xs font-semibold sm:col-span-2">
               <time datetime={startDate} data-title={startDate}>{startYear}</time> - <time datetime={endDate} data-title={endDate}>{endYear}</time>
               <time datetime={workedDatetime} data-title={workedDatetime} class="flex mt-1 text-skin-hue print:hidden">{workedTime}</time>
             </div>
-            <div class="relative flex flex-col pb-6 print:pb-0 before:-ml-6 sm:col-span-10 before:w-px print:before:hidden before:absolute before:bg-skin-muted before:h-full before:mt-2">
-            <div class="absolute w-2 h-2 bg-skin-muted rounded-full mt-2 -translate-x-[1.71rem] ring print:hidden ring-skin-fill"></div>
+            <div class="relative flex flex-col pb-6 print:pb-0 before:-ml-6 sm:col-span-10 before:w-px print:before:hidden before:absolute timeline-line before:bg-skin-muted before:h-full before:mt-2">
+            <div class="timeline-dot absolute w-2 h-2 bg-skin-muted rounded-full mt-2 -translate-x-[1.71rem] ring print:hidden ring-skin-fill"></div>
               <h3>
-                <span class="inline-flex items-center text-lg print:text-base leading-tight group/link focus-visible:text-amber-500" aria-label="{position} - {company}">
+                <span class="inline-flex items-center text-lg print:text-base leading-tight group/link focus-visible:text-amber-500">
                   <span>{position} <span>@</span>
                   {url ? (
-                    <a data-ccursor class="text-skin-hue inline-block w-max" href={url} title={`Ver ${name}`} target="_blank">{name}</a>
+                    <a data-ccursor class="text-skin-hue inline-block w-max" href={url} title={`Visit ${name}`} target="_blank" rel="noopener">{name}</a>
                   ) : (
                     <span>{name}</span>
                   )}
@@ -64,7 +64,7 @@ const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
                 )}
 
                 {(responsibilities ) &&  (
-                <div class="after:from-skin-hue dark:after:to-skin-hue/0 flex relative flex-col print:!h-auto gap-4 print:gap-2 after:bg-gradient-to-t after:absolute after:bottom-0 after:w-full print:after:hidden after:h-12 after:content-[''] h-16 group-data-[expanded=true]:after:hidden group-data-[expanded=true]:h-auto overflow-hidden duration-200 ease-out">
+                <div class="expand-panel after:from-skin-hue dark:after:to-skin-hue/0 flex relative flex-col print:!h-auto gap-4 print:gap-2 after:bg-gradient-to-t after:absolute after:bottom-0 after:w-full print:after:hidden after:h-12 after:content-[''] h-16 group-data-[expanded=true]:after:hidden overflow-hidden">
                 {responsibilities && (
                   <div class="flex flex-col gap-1">
                     <h4 class="print:font-bold print:pt-1" data-ccursor="lift">Responsibilities:</h4>
@@ -77,9 +77,9 @@ const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
                 )}
                 </div>
 
-                <button data-ccursor="lift" class="print:hidden group/more w-fit cursor-pointer items-center justify-center gap-1.5 text-xs underline text-skin-muted transition-all hover:text-skin-inverted flex expand-button">
+                <button type="button" aria-expanded="false" data-ccursor="lift" class="print:hidden group/more w-fit cursor-pointer items-center justify-center gap-1.5 text-xs underline text-skin-muted transition-all hover:text-skin-base flex expand-button">
                   <span class="expand-text">Show more</span>
-                  <Icon name="ri:arrow-up-s-line" class="w-4 h-4 group-hover/more:translate-y-0.5 duration-200 ease-out group-data-[expanded=true]:rotate-180" width={24} height={24}></Icon>
+                  <Icon name="ri:arrow-down-s-line" class="w-4 h-4 group-hover/more:translate-y-0.5 duration-200 ease-out group-data-[expanded=true]:rotate-180" width={24} height={24}></Icon>
                 </button>
 
 
@@ -102,19 +102,52 @@ const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
   </ul>
 </Section>
 <script>
-  const expandButton = document.querySelectorAll('.expand-button');
+  document.querySelectorAll<HTMLButtonElement>('.expand-button').forEach(button => {
+    const container = button.closest<HTMLElement>('.expand-container')!;
+    const panel = container.querySelector<HTMLElement>('.expand-panel')!;
+    const label = button.querySelector('.expand-text')!;
+    const collapsedHeight = panel.offsetHeight;
 
-  expandButton.forEach(button => {
     button.addEventListener('click', () => {
-      const container = button.closest<HTMLElement>('.expand-container')!;
-      container.dataset.expanded = container.dataset.expanded === 'true' ? 'false' : 'true';
-      const expandText = button.querySelector('.expand-text')!;
-      expandText.innerHTML = container.dataset.expanded === 'true' ? 'Show less' : 'Show more'
+      const expanded = container.dataset.expanded !== 'true';
+      // Heights are set in pixels so the change can animate
+      panel.style.height = `${panel.offsetHeight}px`;
+      void panel.offsetHeight;
+      container.dataset.expanded = String(expanded);
+      button.setAttribute('aria-expanded', String(expanded));
+      label.textContent = expanded ? 'Show less' : 'Show more';
+      panel.style.height = `${expanded ? panel.scrollHeight : collapsedHeight}px`;
+    });
+    // Let the text reflow freely once open
+    panel.addEventListener('transitionend', event => {
+      if (event.target === panel && container.dataset.expanded === 'true') panel.style.height = 'auto';
     });
   });
 </script>
 
 <style>
+  .timeline-dot,
+  .timeline-line::before {
+    transition: background-color 0.6s ease;
+  }
+  .timeline-item.in-focus .timeline-dot,
+  .timeline-item.in-focus .timeline-line::before {
+    background-color: rgb(var(--color));
+  }
+  .timeline-dot {
+    transition: background-color 0.6s ease, transform 0.6s ease;
+  }
+  .timeline-item.in-focus .timeline-dot {
+    transform: translateX(-1.71rem) scale(1.4);
+  }
+  .expand-panel {
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .expand-panel {
+      transition-duration: 1ms;
+    }
+  }
   li::marker {
     @apply text-skin-hue;
   }

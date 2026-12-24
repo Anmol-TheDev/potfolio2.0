@@ -217,7 +217,7 @@
   }
 
   body {
-    @apply bg-nvim-bg text-nvim-fg font-mono select-none;
+    @apply bg-nvim-bg text-nvim-fg font-mono;
 
     .c-cursor {
       position: fixed;
@@ -226,6 +226,77 @@
       border-radius: 200px;
       @apply bg-skin-hue/20;
     }
+  }
+
+  /* Set by main.ts only when the custom cursor is running */
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  /* Scroll progress along the top edge */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      @apply bg-skin-hue;
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      z-index: 60;
+      border-radius: 0;
+      transform-origin: left;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Reveal on scroll. "reveal-ready" is set by script, so nothing stays hidden without JS */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+    .reveal-ready [data-reveal]:not(.revealed) {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    .reveal-ready [data-reveal].revealing {
+      transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+  }
+
+  /* Soft glow that follows the pointer */
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(var(--color), 0.18),
+      transparent 70%
+    );
+  }
+  @media (hover: hover) {
+    .spotlight:hover::after {
+      opacity: 1;
+    }
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible {
+    outline: 2px solid rgb(var(--color));
+    outline-offset: 3px;
   }
 
   .modified-cursor-none {

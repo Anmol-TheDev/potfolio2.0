@@ -1,100 +1,26 @@
 ---
 import Section from '../Section.astro'
-
+import { Icon } from 'astro-icon/components'
 import { education } from '@cv'
-import { certificates } from '@cv'
 ---
 
-<Section className={Astro.props.className} title='Education'>
-  <ul class='space-y-4 py-3 print:space-y-0'>
+<Section className={Astro.props.className} title='Education' id='education'>
+  <ul class='space-y-4 print:space-y-0'>
     {
-      education.map(
-        ({ institution, startDate, endDate, area, url }: { institution: string; startDate: string; endDate: string; area: string; url: string }) => {
-          const startYear = new Date(startDate).getFullYear()
-          const endYear =
-            endDate != null ? new Date(endDate).getFullYear() : 'Actual'
-          const years = `${startYear} - ${endYear}`
-
-          return (
-            <li class='flex items-baseline'>
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                width='24'
-                height='24'
-                viewBox='0 0 24 24'
-                fill='none'
-                stroke='currentColor'
-                stroke-width='2'
-                stroke-linecap='round'
-                stroke-linejoin='round'
-                class='mr-2 hidden h-5 w-5 self-start md:inline-block print:hidden text-skin-hue'>
-                <path d='M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z' />
-                <path d='M22 10v6' />
-                <path d='M6 12.5V16a6 3 0 0 0 12 0v-3.5' />
-              </svg>
-              <div class='relative w-full items-baseline justify-between gap-2'>
-                <h3 class='mr-6 items-baseline gap-x-2 gap-y-0.5 font-medium'>
-                  <a
-                    target='_blank'
-                    class='group flex items-center gap-[6px] text-skin-base decoration-dotted underline-offset-[5px] hover:text-skin-hue hover:underline transition-all sm:hover:cursor-none w-max'
-                    href={url || null}>
-                    {institution}
-                  </a>
-                </h3>
-                <div class='text-sm text-skin-muted'>{area}</div>
-                <time data-ccursor="lift" class='right-0 top-0 text-xs text-skin-muted md:absolute md:block sm:hover:text-skin-hue'>
-                  {years}
-                </time>
-              </div>
-            </li>
-          )
-        }
-      )
+      education.map(({ institution, startDate, endDate, area }) => (
+        <li class='flex items-start gap-3' data-reveal>
+          <Icon name='ri:graduation-cap-line' width={22} height={22} class='mt-0.5 shrink-0 text-skin-hue print:hidden' aria-hidden='true' />
+          <div class='flex w-full flex-wrap items-baseline justify-between gap-x-4'>
+            <div>
+              <h3 class='text-lg leading-tight text-skin-base'>{area}</h3>
+              <p class='text-sm text-skin-muted'>{institution}</p>
+            </div>
+            <p class='text-xs font-semibold text-skin-muted'>
+              {new Date(startDate).getFullYear()} - {endDate ? new Date(endDate).getFullYear() : 'Present'}
+            </p>
+          </div>
+        </li>
+      ))
     }
   </ul>
-  {
-    certificates.length > 0 && (
-      <Section className={Astro.props.className} title='Certificates'>
-        <ul class='space-y-4 py-3 print:space-y-0'>
-          {certificates.map(({ name, date, issuer, url }: { name: string; date: string; issuer: string; url: string }) => {
-            const certificateYear = new Date(date).getFullYear()
-            return (
-              <li class='flex items-baseline'>
-                <svg
-                  xmlns='http://www.w3.org/2000/svg'
-                  width='24'
-                  height='24'
-                  viewBox='0 0 24 24'
-                  fill='none'
-                  stroke='currentColor'
-                  stroke-width='2'
-                  stroke-linecap='round'
-                  stroke-linejoin='round'
-                  class='mr-2 hidden h-5 w-5 self-start md:inline-block print:hidden text-skin-hue'>
-                  <path d='M15 12h-5' />
-                  <path d='M15 8h-5' />
-                  <path d='M19 17V5a2 2 0 0 0-2-2H4' />
-                  <path d='M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3' />
-                </svg>
-                <div class='relative w-full items-baseline justify-between gap-2'>
-                  <h3 class='mr-6 items-baseline gap-x-2 gap-y-0.5 font-medium'>
-                    <a
-                      class='group flex items-center gap-[6px] text-skin-base decoration-dotted underline-offset-[5px] hover:text-skin-hue hover:underline transition-all sm:hover:cursor-none w-max'
-                      href={url || null}
-                      target='_blank'>
-                      {name}
-                    </a>
-                  </h3>
-                  <div class='text-sm text-skin-muted'>{issuer}</div>
-                  <time data-ccursor="lift" class='right-0 top-0 text-xs text-skin-muted md:absolute md:block sm:hover:cursor-none sm:hover:text-skin-hue'>
-                    {certificateYear}
-                  </time>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </Section>
-    )
-  }
 </Section>

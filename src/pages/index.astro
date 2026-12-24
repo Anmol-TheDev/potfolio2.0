@@ -3,6 +3,8 @@ import Layout from "@layouts/Layout.astro";
 
 import About from "@/components/sections/About.astro";
 import Experience from "@/components/sections/Experience.astro";
+import Education from "@/components/sections/Education.astro";
+import Contact from "@/components/sections/Contact.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Projects from "@/components/sections/Projects.astro";
 import Skills from "@/components/sections/Skills.astro";
@@ -32,6 +34,8 @@ import NeovimButton from "../components/neovim/Button.astro";
           <>
             <Projects className="print:hidden" />
             <Skills className="print:col-span-full" />
+            <Education className="print:col-span-full" />
+            <Contact className="print:hidden" />
           </>
         )
       }
@@ -39,6 +43,10 @@ import NeovimButton from "../components/neovim/Button.astro";
   </main>
   <KeyboardManager />
 </Layout>
+
+<script>
+  import "@/scripts/interactions.ts";
+</script>
 
 <style is:global>
   * {
