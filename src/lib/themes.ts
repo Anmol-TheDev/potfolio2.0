@@ -1,5 +1,11 @@
-/** The colour themes in globals.css, and a colour that stands for each */
-export const themes = [
+export interface Theme {
+  value: string;
+  name: string;
+  colour: string;
+}
+
+/** The colour themes in globals.css, and a colour that stands for each in the Ctrl K menu */
+export const themes: Theme[] = [
   { value: "platinum", name: "Platinum", colour: "#9ca3af" },
   { value: "blue", name: "Blue", colour: "#3b82f6" },
   { value: "red", name: "Red", colour: "#ef4444" },
@@ -9,7 +15,13 @@ export const themes = [
   { value: "sunset", name: "Sunset", colour: "#ec4899" },
 ];
 
+export const currentTheme = () => document.body.dataset.theme!;
+
 export function setTheme(value: string) {
   document.body.dataset.theme = value;
-  localStorage.setItem("data-theme", value);
+  try {
+    localStorage.setItem("data-theme", value);
+  } catch {
+    // Then it lasts until the next page
+  }
 }

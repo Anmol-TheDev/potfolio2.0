@@ -118,10 +118,11 @@ import { Icon } from 'astro-icon/components'
   ::view-transition-new(root) {
     z-index: 9999;
   }
-  .dark::view-transition-old(root) {
+  /* Dark mode uncovers the page by shrinking the old one. A flood always covers it with the new */
+  .dark:not(.flood)::view-transition-old(root) {
     z-index: 9999;
   }
-  .dark::view-transition-new(root) {
+  .dark:not(.flood)::view-transition-new(root) {
     z-index: 1;
   }
 </style>

@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* A theme works on any element, not only on the whole page. This one is also the default */
+  :root,
+  :root [data-theme="orange"] {
     --color-text-base: 0, 0, 0;
     --color-text-muted: 120, 120, 120;
     --color-text-inverted: 255, 255, 255;
@@ -16,7 +18,9 @@
     --color-nvim-button: 95, 175, 215;
     --color-nvim-blue: 35, 95, 135;
     --color-nvim-green: 0, 150, 0;
+  }
 
+  :root {
     [data-theme="blue"] {
       --color-text-base: 15, 23, 42;
       --color-text-muted: 100, 116, 139;
@@ -103,7 +107,8 @@
     }
   }
 
-  .dark {
+  .dark,
+  .dark [data-theme="orange"] {
     --color-text-base: 255, 255, 255;
     --color-text-muted: 150, 150, 150;
     --color-text-inverted: 255, 255, 255;
@@ -115,7 +120,9 @@
     --color-button-muted: 26, 26, 26;
     --color-nvim-blue: 95, 175, 215;
     --color-nvim-green: 135, 215, 135;
+  }
 
+  .dark {
     [data-theme="blue"] {
       --color-text-base: 248, 250, 252;
       --color-text-muted: 148, 163, 184;
@@ -218,11 +225,6 @@
 
   body {
     @apply bg-nvim-bg text-nvim-fg font-mono;
-    /* The theme's colour for buttons, lines and small text. On light backgrounds it is
-       darker, so it can be read in every theme */
-    --primary: color-mix(in srgb, rgb(var(--color)) 60%, black);
-    /* Text in the Lab: its components, notes and tabs */
-    --foreground: var(--color-text-base);
 
     .c-cursor {
       position: fixed;
@@ -233,12 +235,25 @@
     }
   }
 
-  .dark body {
+  /* These are made from the theme, so every element with a theme makes its own */
+  body,
+  [data-theme] {
+    /* The theme's colour for buttons, lines and small text. On light backgrounds it is
+       darker, so it can be read in every theme */
+    --primary: color-mix(in srgb, rgb(var(--color)) 60%, black);
+    /* Text in the Lab: its components, notes and tabs */
+    --foreground: var(--color-text-base);
+  }
+  .dark :is(body, [data-theme]) {
     --primary: rgb(var(--color));
+  }
+  /* daisyUI gives everything with a theme its own text colour */
+  [data-part][data-theme]:where(*) {
+    color: rgb(var(--color-text-base));
   }
 
   /* This theme's grey on yellow is too faint for small text */
-  html:not(.dark) body[data-theme="cyber"] {
+  html:not(.dark) [data-theme="cyber"] {
     --foreground: 0, 0, 0;
   }
 
@@ -368,7 +383,8 @@
 
 /* Code in the colours of the theme. They are mixed with the text colour, so they can be read
    in all of them. In the notes Astro colours the code, in the Lab CodeView.tsx does */
-body {
+body,
+[data-theme] {
   --astro-code-foreground: rgb(var(--foreground));
   --astro-code-background: rgba(var(--foreground), 0.05);
   --astro-code-token-comment: rgba(var(--foreground), 0.78);

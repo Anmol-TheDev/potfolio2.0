@@ -22,8 +22,9 @@ const shapes = [
 type Shape = (typeof shapes)[number]["value"];
 
 /** From the theme's colour to halfway its text colour */
-function themeColours() {
-  const [hue, text] = [themeColour("--color"), themeColour("--foreground")];
+function themeColours(stage: HTMLElement) {
+  const style = getComputedStyle(stage);
+  const [hue, text] = [themeColour("--color", style), themeColour("--foreground", style)];
   return [hue, hue.map((value, i) => Math.round((value + text[i]) / 2))].map((rgb) => `rgb(${rgb.join(", ")})`);
 }
 
@@ -42,7 +43,7 @@ function letters(stage: HTMLElement, word: string) {
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   const colour = pen.createLinearGradient(width * 0.12, 0, width * 0.88, 0);
-  const [from, to] = themeColours();
+  const [from, to] = themeColours(stage);
   colour.addColorStop(0, from);
   colour.addColorStop(1, to);
   pen.fillStyle = colour;
@@ -87,19 +88,20 @@ export default function ParticlePlayground() {
     resized.observe(box);
 
     // The word changes colour with the theme, and with the accent from the editor's stylesheet
-    let colours = themeColours().join();
+    let colours = themeColours(box).join();
     let wait: ReturnType<typeof setTimeout>;
     const recoloured = new MutationObserver(() => {
       clearTimeout(wait);
       wait = setTimeout(() => {
-        const now = themeColours().join();
+        const now = themeColours(box).join();
         if (now === colours || !box.clientWidth) return;
         colours = now;
         redraw({ imageSrc: letters(box, latestWord.current).imageSrc });
       }, 120);
     });
     recoloured.observe(document.documentElement, { attributeFilter: ["class"] });
-    recoloured.observe(document.body, { attributeFilter: ["data-theme"] });
+    // Of the page, or of this part of it
+    recoloured.observe(document.body, { attributeFilter: ["data-theme"], subtree: true });
     recoloured.observe(document.head, { childList: true, subtree: true });
 
     return () => {
