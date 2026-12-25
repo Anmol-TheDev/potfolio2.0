@@ -19,12 +19,14 @@ import {
   partsHere,
   pour,
   redo,
+  replace,
   reset,
   subscribe,
   undo,
 } from "./design";
 import { parts, wholePage, type Part } from "./parts";
 import { startPouring } from "./pour";
+import { surprise } from "./surprise";
 
 const makers = { me: "Built by me", others: "Borrowed" };
 
@@ -138,6 +140,36 @@ function Themes({ part, own, onPour }: { part: Part; own?: string; onPour: (part
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+const pips = [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]];
+
+function SurpriseButton({ onRoll }: { onRoll: (at: Point) => string }) {
+  const [rolls, setRolls] = useState(0);
+  const [name, setName] = useState("");
+  return (
+    <div className="grid gap-2">
+      <Button
+        look="primary"
+        onClick={({ currentTarget }) => {
+          setName(onRoll(middleOf(currentTarget)));
+          setRolls((count) => count + 1);
+        }}
+      >
+        {/* A new key starts the animation again */}
+        <svg key={rolls} viewBox="0 0 24 24" className={`size-5 ${rolls ? "rolled" : ""}`} aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+          {pips.map(([cx, cy]) => (
+            <circle key={`${cx}${cy}`} cx={cx} cy={cy} r="1.7" fill="currentColor" />
+          ))}
+        </svg>
+        Surprise me
+      </Button>
+      <p aria-live="polite" className="text-center text-xs text-muted-foreground">
+        {name || "A whole new look. Undo brings yours back."}
+      </p>
     </div>
   );
 }
@@ -269,6 +301,11 @@ export function Panel({ onClose }: { onClose: () => void }) {
       if (target !== part) pick(target, false);
     });
   };
+  const roll = (at: Point) => {
+    const { name, design, theme } = surprise(here);
+    flood(at, () => replace(design, theme));
+    return name;
+  };
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -339,6 +376,7 @@ export function Panel({ onClose }: { onClose: () => void }) {
         {part.hint && <p className="text-sm leading-relaxed text-foreground">{part.hint}</p>}
         <div className="grid gap-1.5">
           <Themes part={part} own={design.themes[part.id]} onPour={pourOn} />
+          {part === wholePage && <div className="py-1.5"><SurpriseButton onRoll={roll} /></div>}
           {controls.map((control) => (
             <StagedSlider
               key={`${part.id}.${control.id}`}
