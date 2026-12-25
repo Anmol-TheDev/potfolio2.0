@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* A theme works on any element, not only on the whole page. This one is also the default */
+  :root,
+  :root [data-theme="orange"] {
     --color-text-base: 0, 0, 0;
     --color-text-muted: 120, 120, 120;
     --color-text-inverted: 255, 255, 255;
@@ -16,7 +18,9 @@
     --color-nvim-button: 95, 175, 215;
     --color-nvim-blue: 35, 95, 135;
     --color-nvim-green: 0, 150, 0;
+  }
 
+  :root {
     [data-theme="blue"] {
       --color-text-base: 15, 23, 42;
       --color-text-muted: 100, 116, 139;
@@ -103,7 +107,8 @@
     }
   }
 
-  .dark {
+  .dark,
+  .dark [data-theme="orange"] {
     --color-text-base: 255, 255, 255;
     --color-text-muted: 150, 150, 150;
     --color-text-inverted: 255, 255, 255;
@@ -115,7 +120,9 @@
     --color-button-muted: 26, 26, 26;
     --color-nvim-blue: 95, 175, 215;
     --color-nvim-green: 135, 215, 135;
+  }
 
+  .dark {
     [data-theme="blue"] {
       --color-text-base: 248, 250, 252;
       --color-text-muted: 148, 163, 184;
@@ -217,7 +224,7 @@
   }
 
   body {
-    @apply bg-nvim-bg text-nvim-fg font-mono select-none;
+    @apply bg-nvim-bg text-nvim-fg font-mono;
 
     .c-cursor {
       position: fixed;
@@ -226,6 +233,101 @@
       border-radius: 200px;
       @apply bg-skin-hue/20;
     }
+  }
+
+  /* These are made from the theme, so every element with a theme makes its own */
+  body,
+  [data-theme] {
+    /* The theme's colour for buttons, lines and small text. On light backgrounds it is
+       darker, so it can be read in every theme */
+    --primary: color-mix(in srgb, rgb(var(--color)) 60%, black);
+    /* Text in the Lab: its components, notes and tabs */
+    --foreground: var(--color-text-base);
+  }
+  .dark :is(body, [data-theme]) {
+    --primary: rgb(var(--color));
+  }
+  /* daisyUI gives everything with a theme its own text colour */
+  [data-part][data-theme]:where(*) {
+    color: rgb(var(--color-text-base));
+  }
+
+  /* This theme's grey on yellow is too faint for small text */
+  html:not(.dark) [data-theme="cyber"] {
+    --foreground: 0, 0, 0;
+  }
+
+  /* Set by main.ts only when the custom cursor is running */
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  /* Scroll progress along the top edge */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      @apply bg-skin-hue;
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      z-index: 60;
+      border-radius: 0;
+      transform-origin: left;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Reveal on scroll. "reveal-ready" is set by script, so nothing stays hidden without JS */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+    .reveal-ready [data-reveal]:not(.revealed) {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    .reveal-ready [data-reveal].revealing {
+      transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+  }
+
+  /* Soft glow that follows the pointer */
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(var(--color), 0.18),
+      transparent 70%
+    );
+  }
+  @media (hover: hover) {
+    .spotlight:hover::after {
+      opacity: 1;
+    }
+  }
+
+  :is(a, button, select, input, pre, [role="slider"], [role="region"]):focus-visible {
+    outline: 2px solid rgb(var(--color));
+    outline-offset: 3px;
+  }
+  /* These fill a box that would cut off a ring around them */
+  :is(pre, [role="region"]):focus-visible {
+    outline-offset: -2px;
   }
 
   .modified-cursor-none {
@@ -277,6 +379,38 @@
 
   .scrollbar-thin::-webkit-scrollbar { height: 10px; }
   .scrollbar-thumb-gray-800::-webkit-scrollbar-thumb { background-color: #a0aec0; border-radius: 4px; }
+}
+
+/* Code in the colours of the theme. They are mixed with the text colour, so they can be read
+   in all of them. In the notes Astro colours the code, in the Lab CodeView.tsx does */
+body,
+[data-theme] {
+  --astro-code-foreground: rgb(var(--foreground));
+  --astro-code-background: rgba(var(--foreground), 0.05);
+  --astro-code-token-comment: rgba(var(--foreground), 0.78);
+  --astro-code-token-string: color-mix(in srgb, var(--primary) 85%, rgb(var(--foreground)));
+  --astro-code-token-string-expression: var(--astro-code-token-string);
+  --astro-code-token-constant: var(--astro-code-token-string);
+  --astro-code-token-link: var(--astro-code-token-string);
+  --astro-code-token-keyword: color-mix(in srgb, var(--primary) 55%, rgb(var(--foreground)));
+  --astro-code-token-function: color-mix(in srgb, var(--primary) 30%, rgb(var(--foreground)));
+  --astro-code-token-parameter: var(--astro-code-foreground);
+  --astro-code-token-punctuation: var(--astro-code-foreground);
+}
+
+/* What CodeView.tsx and the editor call the parts of their code */
+.token-comment {
+  color: var(--astro-code-token-comment);
+}
+.token-string,
+.token-number {
+  color: var(--astro-code-token-string);
+}
+.token-keyword {
+  color: var(--astro-code-token-keyword);
+}
+.token-tag {
+  color: var(--astro-code-token-function);
 }
 
 ::-webkit-scrollbar {

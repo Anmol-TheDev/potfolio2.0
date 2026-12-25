@@ -1,5 +1,4 @@
 ---
-import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import '../globals.css';
 import CV from "@cv";
 import Analytics from '@vercel/analytics/astro';
@@ -9,31 +8,30 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
-  canonicalURL?: string;
+  path?: string;
   keywords?: string[];
 }
 
 const { 
   title,
   image = CV.basics.image,
-  canonicalURL = CV.basics.url,
+  path,
   keywords = [
     "Anmol Singh",
     "AJ Dev",
     "Anmol Pro",
-    "Full Stack Developer",
     "Frontend Developer",
-    "Backend Developer",
     "Web Developer",
-    "Software Engineer",
+    "Software Developer",
     "React Developer",
     "Next.js Developer",
     "TypeScript Developer",
-    "Go Developer",
+    "Material UI",
     "Panipat",
     "India",
     "Portfolio",
     "E-commerce Projects",
+    "Logistics Platform",
     "Music App",
     "Social Media App"
   ]
@@ -41,9 +39,13 @@ const {
 
 const { url, theme, name, location } = CV.basics;
 const { city, region } = location;
+const canonicalURL = path ? new URL(path, url).href : url;
+// Social previews and structured data need an absolute image URL
+const absoluteImage = new URL(image, url).href;
 
 // Create a more detailed description
-const detailedDescription = `Anmol Singh (AJ Dev) - Full Stack Developer. Explore my portfolio, projects, and contact info. Frontend, backend, and more.`;
+const detailedDescription = `Anmol Singh (AJ Dev), Frontend Developer. I build responsive e-commerce and logistics platforms with React, Next.js and TypeScript. See my experience, projects and contact info.`;
+const { description = detailedDescription } = Astro.props;
 
 // Create structured data for better SEO
 const structuredData = {
@@ -56,8 +58,8 @@ const structuredData = {
   "email": CV.basics.email,
   "alumniOf": (CV as any).education?.[0]?.institution,
   "knowsLanguage": CV.languages?.map(lang => lang.language),
-  "sameAs": CV.basics.profiles.map(profile => profile.url),
-  "image": image,
+  "sameAs": CV.basics.profiles.map(profile => profile.url).filter(link => link.startsWith("http")),
+  "image": absoluteImage,
   "description": detailedDescription,
   "address": {
     "@type": "PostalAddress",
@@ -66,7 +68,7 @@ const structuredData = {
     "addressCountry": "IN"
   },
   "knowsAbout": CV.skills.map(skill => skill.name),
-  "worksFor": CV.work?.map(work => ({
+  "worksFor": CV.work.filter(({ endDate }) => !endDate).map(work => ({
     "@type": "Organization",
     "name": work.name,
     "position": work.position
@@ -114,7 +116,7 @@ const breadcrumbSchema = {
     <!-- Primary Meta Tags -->
     <title>{title}</title>
     <meta name="title" content={title} />
-    <meta name="description" content={detailedDescription} />
+    <meta name="description" content={description} />
     <meta name="author" content={name} />
     <meta name="keywords" content={keywords.join(", ")} />
     <meta name="geo.region" content="IN-HR" />
@@ -132,20 +134,20 @@ const breadcrumbSchema = {
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={url} />
+    <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={detailedDescription} />
-    <meta property="og:image" content={image} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absoluteImage} />
     <meta property="og:site_name" content={`${name}'s Portfolio`} />
     <meta property="og:locale" content="en_IN" />
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:domain" content={url.split("//")[1] ?? ""} />
-    <meta name="twitter:url" content={url} />
+    <meta name="twitter:url" content={canonicalURL} />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={detailedDescription} />
-    <meta name="twitter:image" content={image} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteImage} />
     <meta name="twitter:creator" content={CV.basics.profiles.find(p => p.network === 'X / Twitter')?.username} />
     
     <!-- Additional meta tags -->
@@ -162,10 +164,110 @@ const breadcrumbSchema = {
     <meta name="google-site-verification" content="oi4G-5FCwNn5m9MvSyjyBxVatgwi8KT_KtVuC9Pckmg" />
   </head>
   <body data-theme={theme} class="relative bg-skin-fill font-sans">
+    <!-- Apply the saved theme before first paint, so the page doesn't flash -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
+        const palette = localStorage.getItem('data-theme');
+        if (palette) document.body.dataset.theme = palette;
+
+        // What the visitor changed with the editor. src/editor/design.ts writes it, and explains
+        // the version. With ?original in the address the page ignores it, whatever is in there
+        let design = JSON.parse(localStorage.getItem('design'));
+        if (design?.version !== 1) design = null;
+        if (design && new URLSearchParams(location.search).has('original')) {
+          design = null;
+          document.documentElement.classList.add('original');
+        }
+        if (design) {
+          window.savedDesign = design;
+          const sheet = document.createElement('style');
+          sheet.id = 'design';
+          sheet.media = 'screen';
+          sheet.textContent = design.sheet;
+          document.head.append(sheet);
+          document.documentElement.classList.add('edited');
+        }
+      } catch {}
+      try {
+
+        // Intro animations play on arrival and on reload, not when moving between pages
+        const [entry] = performance.getEntriesByType('navigation');
+        const returning = sessionStorage.getItem('visited') && entry?.type !== 'reload';
+        document.documentElement.classList.toggle('returning', Boolean(returning));
+        sessionStorage.setItem('visited', 'true');
+      } catch {}
+    </script>
+    <div class="scroll-progress print:hidden" aria-hidden="true"></div>
     <div class="absolute top-0 -z-10 h-full w-full print:hidden">
       <div class="absolute bottom-auto left-[20%] right-auto top-0 h-[200px] w-[200px] -translate-x-[30%] translate-y-[20%] rounded-full bg-skin-hue/10 blur-[80px] invert-0 dark:bg-white/5"></div>
     </div>
     <slot />
+    <script is:inline>
+      // Puts every [data-list] in the order the visitor gave it with the editor, and all others in
+      // their own. Parts get the theme that was dropped on them. It runs before the first paint,
+      // and src/editor/design.ts uses it as well.
+      // Text that was typed over is put in place too, and what was there is kept to go back to.
+      const changedTexts = new Map();
+      const readable = (text) => text.replace(/\s+/g, ' ').trim();
+      const applyTexts = (texts) => {
+        for (const [node, before] of changedTexts)
+          if (Array.isArray(before)) node.replaceChildren(...before);
+          else node.data = before;
+        changedTexts.clear();
+        for (const [key, { from, to }] of Object.entries(texts)) {
+          const cut = key.lastIndexOf('|');
+          let element;
+          try {
+            element = document.querySelector(key.slice(0, cut));
+          } catch {}
+          if (!element) continue;
+          if (key.endsWith('|-1')) {
+            if (readable(element.textContent) !== from) continue;
+            changedTexts.set(element, [...element.childNodes]);
+            element.replaceChildren(to);
+            continue;
+          }
+          const node = [...element.childNodes].filter((child) => child.nodeType === 3 && child.data.trim())[key.slice(cut + 1)];
+          if (!node || readable(node.data) !== from) continue;
+          changedTexts.set(node, node.data);
+          // The spaces around it keep the distance to its neighbours
+          node.data = node.data.match(/^\s*/)[0] + to + node.data.match(/\s*$/)[0];
+        }
+      };
+      window.applyDesign = ({ order = {}, themes = {}, texts = {} }) => {
+        applyTexts(texts);
+        for (const part of document.querySelectorAll('[data-part]')) {
+          const theme = themes[part.dataset.part];
+          if (theme) part.dataset.theme = theme;
+          else delete part.dataset.theme;
+        }
+        let moved = false;
+        for (const list of document.querySelectorAll('[data-list]')) {
+          const items = [...list.children].filter(
+            (item) => (item.dataset.item || item.dataset.part) && !item.hasAttribute('data-dnd-placeholder')
+          );
+          if (!items.length) continue;
+          const key = (item) => item.dataset.item ?? item.dataset.part;
+          list.original ??= items.map(key);
+          const wanted = (order[list.dataset.list] ?? []).filter((name) => list.original.includes(name));
+          const names = [...new Set([...wanted, ...list.original])];
+          if (names.join() === items.map(key).join()) continue;
+          const end = items.at(-1).nextSibling;
+          for (const name of names) list.insertBefore(items.find((item) => key(item) === name), end);
+          // Moving an element would play the animation of its arrival again
+          if (document.readyState !== 'loading') list.classList.add('arranged');
+          moved = true;
+        }
+        return moved;
+      };
+      window.applyDesign(window.savedDesign ?? {});
+      // The printed resume keeps its own order and colours
+      addEventListener('beforeprint', () => window.applyDesign({}));
+      addEventListener('afterprint', () => window.applyDesign(window.savedDesign ?? {}));
+    </script>
     <script src="../scripts/main.ts"></script>
     <BackgroundArt/>
   </body>

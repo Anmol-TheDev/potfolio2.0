@@ -2,21 +2,28 @@
 import Section from '../Section.astro'
 import { skills } from '@cv'
 import { Icon } from 'astro-icon/components'
+
+const groups = [...new Set(skills.map(({ group }) => group))]
 ---
 
-<Section className={Astro.props.className} title='Skills'>
-  <ul
-    class='w-100 inline-flex print:mt-4 flex-wrap gap-4 [&>li>svg]:text-skin-hue [&>li]:text-sm'>
+<Section data-part="skills" className={Astro.props.className} title='Skills' id='skills'>
+  <dl class='flex flex-col gap-5 print:gap-1'>
     {
-      skills.map(({ name, icon, level}) => {
-        return (
-          <li class='group relative flex items-center gap-1 rounded-md border border-solid cursor-default border-skin-hue/20 bg-skin-button-accent/20 px-1 py-0.5 text-xs text-skin-hue print:border-none print:bg-transparent print:p-0 print:text-zinc-800 transform transition-transform duration-300 hover:scale-110 hover:translate-y-[-8px] sm:hover:cursor-none'>
-            {icon && <Icon name={icon} width={16} height={16} title={level} />}{' '}
-              <span>{name}</span>
-              {/* <span class="absolute transition-transform duration-300 group-hover:translate-y-full opacity-0 group-hover:opacity-100">{level}</span> */}
-          </li>
-        )
-      })
+      groups.map(group => (
+        <div class='grid gap-2 sm:grid-cols-[6.5rem_1fr] sm:gap-6' data-reveal>
+          <dt class='text-sm font-semibold text-skin-muted sm:pt-1'>{group}</dt>
+          <dd>
+            <ul data-list={`skills/${group}`} data-kind='chips' class='flex flex-wrap gap-3'>
+              {skills.filter(skill => skill.group === group).map(({ name, icon }) => (
+                <li data-item={name} class='relative flex cursor-default items-center gap-1 rounded-md border border-solid border-skin-hue/20 bg-skin-button-accent/20 px-2 py-1 text-sm text-skin-hue print:border-none print:bg-transparent print:p-0 print:text-zinc-800 transition-transform duration-300 hover:-translate-y-1 hover:scale-105'>
+                  <Icon name={icon} width={16} height={16} aria-hidden='true' />
+                  <span>{name}</span>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
     }
-  </ul>
+  </dl>
 </Section>

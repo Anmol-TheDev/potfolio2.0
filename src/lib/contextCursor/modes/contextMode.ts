@@ -11,6 +11,14 @@ const contextMode = (
     cursor: props.parallaxIndex,
     target: props.parallaxIndex * 1.5,
   };
+  // GSAP takes over an element's own translate, rotate and scale when it moves the element. What
+  // the visitor moved with the editor would jump then, and while editing nothing should wobble
+  const isEditing = () => document.documentElement.classList.contains("editing");
+  const isMoved = (target: HTMLElement) => {
+    const { translate, rotate, scale } = getComputedStyle(target);
+    return [translate, rotate, scale].some((value) => value !== "none");
+  };
+  const canWobble = (target: HTMLElement) => !isEditing() && !isMoved(target);
   let isHovered: boolean = false;
   let cursorTarget: HTMLElement = null;
 
@@ -28,7 +36,7 @@ const contextMode = (
       );
       // For "LIFT" mode
       if (isElHasProperty(cursorTarget, propNames.lift)) {
-        TweenLite.to(cursorTarget, props.transitionSpeed, {
+        if (canWobble(cursorTarget)) TweenLite.to(cursorTarget, props.transitionSpeed, {
           x: getMoveIndex(
             e.clientX,
             cursorTarget.getBoundingClientRect().left,
@@ -104,7 +112,7 @@ const contextMode = (
               : props.hoverPadding * 2),
         });
         // For "NO PARALLAX" property
-        if (!isElHasProperty(cursorTarget, propNames.noParallax)) {
+        if (!isElHasProperty(cursorTarget, propNames.noParallax) && canWobble(cursorTarget)) {
           TweenLite.to(cursorTarget, props.transitionSpeed, {
             x: -getMoveIndex(
               e.clientX,
@@ -125,6 +133,7 @@ const contextMode = (
   };
 
   const handleMouseOver = (e: MouseEvent) => {
+    if (isEditing()) return;
     isHovered = true;
     cursorTarget = e.target as HTMLElement;
     const borderRadius = Number(
@@ -159,6 +168,7 @@ const contextMode = (
       backgroundImage: "none",
       filter: "blur(0px)",
     });
+    if (!cursorTarget || isMoved(cursorTarget)) return;
     TweenLite.to(cursorTarget, props.transitionSpeed, {
       x: 0,
       y: 0,

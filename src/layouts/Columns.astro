@@ -1,0 +1,214 @@
+---
+// Every page in the two-column design: the same left column, the page on the right
+import { Icon } from "astro-icon/components";
+import Layout from "@layouts/Layout.astro";
+
+import About from "@/components/sections/About.astro";
+import Editor from "@/components/Editor.astro";
+import Hero from "@/components/sections/Hero.astro";
+import KeyboardManager from "@/components/KeyboardManager.astro";
+import ThemePots from "@/components/ThemePots.astro";
+import ThemeSwitch from "@/components/ThemeSwitch.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Address of the page, such as "/lab". The home page has none */
+  path?: string;
+}
+
+const { title, description, path } = Astro.props;
+const tabs = [
+  { name: "Work", href: "/#work", current: !path },
+  { name: "Lab", href: "/lab#lab", current: Boolean(path) },
+];
+---
+
+<Layout {title} {description} {path}>
+  <main
+    class="relative grid h-full max-w-7xl gap-12 p-8 max-sm:py-16 md:min-h-screen md:grid-cols-6 md:p-16 md:max-lg:grid-cols-[17.25rem_minmax(0,1fr)] md:max-lg:gap-8 md:max-lg:px-8 xl:gap-24 text-skin-base print:gap-4 print:py-4"
+  >
+    <div
+      class="side-column slide-enter space-y-6 ease-in md:col-span-2 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:space-y-0 md:sticky top-0 self-start h-min"
+    >
+      <Hero className="col-span-2" />
+      <div class="site-controls space-y-4 print:hidden">
+        <div class="flex items-center gap-3">
+          <ThemeSwitch />
+          <button
+            id="edit"
+            type="button"
+            data-ccursor
+            aria-expanded="false"
+            aria-controls="editor"
+            class="flex h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[rgb(var(--color-fill))] transition-[filter] hover:brightness-110"
+          >
+            <Icon name="ri:equalizer-line" width={18} height={18} />
+            <span data-label aria-live="polite">Edit this site</span>
+          </button>
+        </div>
+        <ThemePots />
+        {/* One of these shows when the visitor has a design, see Editor.astro */}
+        <p class="edit-status is-edited">
+          This is your version.
+          <a href="?original" rel="nofollow" data-ccursor>See the original</a> or
+          <button id="edit-reset" type="button" data-ccursor>start over</button>.
+        </p>
+        <p class="edit-status is-original">
+          This is the original.
+          <a href={path ?? "/"} data-ccursor>Back to your version</a>
+        </p>
+        <p class="edit-status is-cleared">
+          Back to the original.
+          <button id="edit-undo" type="button" data-ccursor>Undo</button>
+        </p>
+      </div>
+      <About className="col-span-3" />
+    </div>
+    <div
+      id="content"
+      data-list="page/sections"
+      data-kind="sections"
+      class="slide-enter-content min-w-0 space-y-12 md:col-span-4 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:grid-flow-row-dense print:gap-2 print:space-y-0"
+    >
+      {/* Links to a page end in this id, so phones open it below the left column */}
+      <nav
+        id={path?.split("/").pop() ?? "work"}
+        aria-label="Pages"
+        class="scroll-mt-8 md:scroll-mt-16 print:hidden"
+      >
+        <div data-part="tabs" class="flex w-max gap-6">
+        {
+          tabs.map(({ name, href, current }) => (
+            <a
+              {href}
+              data-ccursor
+              aria-current={current ? "page" : undefined}
+              class:list={[
+                "!rounded-none border-0 border-b-2 border-solid py-1 text-xl transition-colors",
+                current
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              ]}
+            >
+              {name}
+            </a>
+          ))
+        }
+        </div>
+      </nav>
+      <slot />
+    </div>
+  </main>
+  <Editor />
+  <KeyboardManager />
+</Layout>
+
+<script>
+  import "@/scripts/interactions.ts";
+</script>
+
+<style is:global>
+  * {
+    scrollbar-color: rgb(var(--muted)) transparent;
+  }
+  @page {
+    size: auto;
+    margin: 0;
+  }
+  main {
+    margin: auto;
+    width: 100%;
+  }
+
+  @keyframes slide-enter {
+    0% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide-enter,
+    .slide-enter-content > *:not(:has(.table-of-contents)) {
+      --enter-stage: 0;
+      --enter-step: 150ms;
+      --enter-initial: 0ms;
+      animation: slide-enter 1s both 1;
+      animation-delay: calc(
+        var(--enter-initial) + var(--enter-stage) * var(--enter-step)
+      );
+    }
+
+    .returning .slide-enter,
+    .slide-enter-content.arranged > *:not(:has(.table-of-contents)) {
+      animation: none;
+    }
+
+    .slide-enter-content > *:nth-child(1) {
+      --enter-stage: 1 !important;
+    }
+    .slide-enter-content > *:nth-child(2) {
+      --enter-stage: 2 !important;
+    }
+    .slide-enter-content > *:nth-child(3) {
+      --enter-stage: 3 !important;
+    }
+    .slide-enter-content > *:nth-child(4) {
+      --enter-stage: 4 !important;
+    }
+    .slide-enter-content > *:nth-child(5) {
+      --enter-stage: 5 !important;
+    }
+    .slide-enter-content > *:nth-child(6) {
+      --enter-stage: 6 !important;
+    }
+    .slide-enter-content > *:nth-child(7) {
+      --enter-stage: 7 !important;
+    }
+    .slide-enter-content > *:nth-child(8) {
+      --enter-stage: 8 !important;
+    }
+    .slide-enter-content > *:nth-child(9) {
+      --enter-stage: 9 !important;
+    }
+    .slide-enter-content > *:nth-child(10) {
+      --enter-stage: 10 !important;
+    }
+    .slide-enter-content > *:nth-child(11) {
+      --enter-stage: 11 !important;
+    }
+    .slide-enter-content > *:nth-child(12) {
+      --enter-stage: 12 !important;
+    }
+    .slide-enter-content > *:nth-child(13) {
+      --enter-stage: 13 !important;
+    }
+    .slide-enter-content > *:nth-child(14) {
+      --enter-stage: 14 !important;
+    }
+    .slide-enter-content > *:nth-child(15) {
+      --enter-stage: 15 !important;
+    }
+    .slide-enter-content > *:nth-child(16) {
+      --enter-stage: 16 !important;
+    }
+    .slide-enter-content > *:nth-child(17) {
+      --enter-stage: 17 !important;
+    }
+    .slide-enter-content > *:nth-child(18) {
+      --enter-stage: 18 !important;
+    }
+    .slide-enter-content > *:nth-child(19) {
+      --enter-stage: 19 !important;
+    }
+    .slide-enter-content > *:nth-child(20) {
+      --enter-stage: 20 !important;
+    }
+  }
+</style>

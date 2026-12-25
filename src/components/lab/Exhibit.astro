@@ -1,0 +1,130 @@
+---
+// A component in the Lab: a row that opens. What runs in it comes from Showcase.tsx
+import Glyph from "./Glyph.astro";
+
+interface Props {
+  /** Its entry in src/editor/parts.ts, so it can be edited. /lab#part opens it */
+  part: "particles" | "scrollspy" | "roots";
+  title: string;
+  /** What it is, in one line */
+  line: string;
+  /** What else there is to know about it */
+  facts: Record<string, string>;
+}
+
+const { part, title, line, facts } = Astro.props;
+---
+
+<article
+  id={part}
+  data-reveal
+  data-part={part}
+  class="exhibit min-w-0 scroll-mt-6 overflow-hidden rounded-xl border border-solid border-foreground/15 bg-background/80 font-sans text-foreground"
+>
+  {/* Works without a script too. src/scripts/accordion.ts makes it smooth */}
+  <details name="lab" class="rounded-none">
+    <summary class="flex min-h-[5.5rem] list-none items-center gap-4 rounded-none p-4 sm:gap-5 sm:px-5">
+      <Glyph {part} />
+      <span class="min-w-0 flex-1">
+        <h3 class="text-xl font-semibold leading-7 text-foreground">{title}</h3>
+        <span class="block text-pretty text-sm leading-6 text-muted-foreground">{line}</span>
+      </span>
+      {/* Still works while the page is edited, see startHands() in src/editor/move.ts */}
+      <span data-live class="plus grid size-11 shrink-0 place-items-center">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 10h14" />
+          <path d="M10 3v14" />
+        </svg>
+      </span>
+    </summary>
+    <div class="panel overflow-hidden rounded-none">
+      <div class="rounded-none">
+        <slot />
+        <dl class="grid gap-x-8 gap-y-4 rounded-none border-0 border-t border-solid border-foreground/10 p-5 sm:grid-cols-3">
+          {
+            Object.entries(facts).map(([name, value]) => (
+              <div>
+                <dt class="text-sm font-semibold text-foreground">{name}</dt>
+                <dd class="m-0 mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </details>
+</article>
+
+<style is:global>
+  .exhibit {
+    transition: border-color 0.3s ease;
+  }
+  .exhibit[data-open],
+  .exhibit:has(summary:hover) {
+    border-color: rgba(var(--foreground), 0.32);
+  }
+  .exhibit summary::-webkit-details-marker {
+    display: none;
+  }
+  .exhibit summary:focus-visible {
+    outline: 2px solid rgb(var(--color));
+    outline-offset: -4px;
+    border-radius: 0.75rem;
+  }
+
+  /* The plus turns into a minus */
+  .exhibit .plus {
+    color: rgba(var(--foreground), 0.7);
+    transition: color 0.2s ease;
+  }
+  .exhibit summary:hover .plus,
+  .exhibit[data-open] .plus {
+    color: rgb(var(--foreground));
+  }
+  .exhibit .plus path {
+    transform-origin: 10px 10px;
+    transition: rotate 0.55s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .exhibit[data-open] .plus path {
+    rotate: 180deg;
+  }
+  .exhibit[data-open] .plus path:last-child {
+    rotate: 270deg;
+  }
+
+  .exhibit[data-open] .panel > div {
+    animation: exhibit-in 0.6s ease both;
+  }
+  [data-ready] .exhibit:not([data-open]) .panel > div {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  @keyframes exhibit-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .exhibit .plus path,
+    [data-ready] .exhibit .panel > div {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  /* The stage: a faint light from below, and a ruler along the edge like the marks on the sliders */
+  .exhibit .stage {
+    background:
+      repeating-linear-gradient(90deg, rgba(var(--foreground), 0.28) 0 1px, transparent 1px 48px) 0 100% / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, rgba(var(--foreground), 0.28) 0 1px, transparent 1px 8px) 0 100% / 100% 5px no-repeat,
+      radial-gradient(60% 90% at 50% 110%, rgba(var(--color), 0.12), transparent),
+      rgba(var(--foreground), 0.03);
+    border: solid rgba(var(--foreground), 0.1);
+    border-width: 1px 0;
+  }
+
+  .exhibit pre {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--foreground), 0.25) transparent;
+  }
+</style>

@@ -1,30 +1,14 @@
 // @ts-check
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
-import icon from 'astro-icon';
-import vercel from "@astrojs/vercel/static";
-import playformCompress from "@playform/compress";
+import vercel from "@astrojs/vercel";
+import base from "./astro.config.mjs";
 
+// Vercel builds with this file. It takes everything from the main config, so the two
+// can't drift apart, and only changes the output to a static site.
 // https://astro.build/config
 export default defineConfig({
-  integrations: [
-    tailwind(),
-    icon({
-      include: {
-        mdi: ["*"],
-        'ri': ['*'],
-        'simple-icons': ['*'],
-      }
-    }),
-    playformCompress({
-      CSS: false,
-      Image: false,
-      Action: {
-        Passed: async () => true,   // https://github.com/PlayForm/Compress/issues/376
-      },
-    })
-  ],
+  ...base,
   outDir: 'dist',
   output: 'static',
-  adapter: vercel()
+  adapter: vercel(),
 });

@@ -18,7 +18,8 @@ const SOCIAL_ICONS: SocialIcon = {
 > `
 }
 
-const profilesInfo = profiles.map(({ network, url }) => {
+// Email already has its own "Contact Me" command
+const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).map(({ network, url }) => {
   const icon = SOCIAL_ICONS[network]
   const firstLetter = network[0].toUpperCase()
 
@@ -33,14 +34,9 @@ const profilesInfo = profiles.map(({ network, url }) => {
 })
 ---
 
-<footer id='normal-footer' class='print:hidden flex flex-col gap-2'>
-  <div class="text-skin-base">
-    Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open the command palette.
-  </div>
-</footer>
-<div class='footer-button print:hidden'>
+<button type='button' class='footer-button print:hidden' aria-label='Open options'>
   <Icon name='ri:command-fill' width={20} height={20} class="text-skin-hue"/>
-</div>
+</button>
 
 <div
   id='hotkeypad'
@@ -61,6 +57,7 @@ const profilesInfo = profiles.map(({ network, url }) => {
 
   import HotKeyPad from 'hotkeypad'
   import { basics } from '@cv'
+  import { setTheme, themes } from '@/lib/themes'
 
   const hotkeypad = new HotKeyPad()
   const info = hotkeypad.instance.getAttribute('data-info') ?? '[]'
@@ -93,7 +90,7 @@ const profilesInfo = profiles.map(({ network, url }) => {
     },
     {
       id: 'print',
-      title: 'Print Resume',
+      title: 'Open Resume',
       icon: `<svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
   <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" />
 </svg>`,
@@ -117,8 +114,54 @@ const profilesInfo = profiles.map(({ network, url }) => {
         }
       },
     },
+    ...[
+      ['lab', 'B'],
+      ['projects', 'J'],
+      ['skills', 'S'],
+      ['education', 'D'],
+      ['contact', 'M'],
+    ].map(([target, letter]) => ({
+      id: `go-${target}`,
+      title: `Go to ${target[0].toUpperCase()}${target.slice(1)}`,
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+      hotkey: `ctrl+${letter}`,
+      section: 'Navigate',
+      handler: () => {
+        const section = document.getElementById(target)
+        if (section) section.scrollIntoView()
+        else location.assign(target === 'lab' ? '/lab#lab' : `/#${target}`)
+      },
+    })),
     ...data,
+    // The menu needs a hotkey for every command. A whole word never fires, so these only
+    // answer to a click or Enter. The styles below hide the word
+    ...themes.map(({ value, name, colour }) => ({
+      id: `theme-${value}`,
+      title: `${name} theme`,
+      icon: `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${colour}"/></svg>`,
+      hotkey: value,
+      section: 'Colours',
+      handler: () => setTheme(value),
+    })),
+    // Neovim mode is made for a keyboard and a wide screen
+    ...(matchMedia('(min-width: 768px)').matches
+      ? [
+          {
+            id: 'neovim',
+            title: 'Neovim Mode',
+            icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M13 17h6"/></svg>',
+            hotkey: 'neovim',
+            section: 'Extras',
+            handler: () => location.assign('/neovim'),
+          },
+        ]
+      : []),
   ])
+
+  // Keep the picked command in view when moving with the arrow keys
+  hotkeypad.instance.addEventListener('keydown', () => {
+    hotkeypad.instance.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' })
+  })
 
   document.querySelectorAll('.footer-button').forEach(button => {
     button.addEventListener('click', () => {
@@ -147,30 +190,18 @@ const profilesInfo = profiles.map(({ network, url }) => {
 </script>
 
 <style>
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @media (min-width: 601px) {
+  @media (min-width: 640px) {
     .footer-button {
       display: none;
     }
   }
 
-  @media (max-width: 600px) {
-    #normal-footer {
-      display: none;
-    }
-
+  @media (max-width: 639.98px) {
     .footer-button {
-      background: #fff;
+      background: rgb(var(--color-button-muted));
       position: fixed;
-      border: 1px solid #eee;
+      z-index: 50;
+      border: 1px solid rgb(var(--muted));
       right: 10px;
       bottom: 10px;
       width: 50px;
@@ -183,28 +214,16 @@ const profilesInfo = profiles.map(({ network, url }) => {
     }
   }
 
-  footer {
-    @apply bg-skin-button-accent;
-    position: fixed;
-    bottom: 0px;
-    width: 100%;
-    padding-block: 8px;
-    text-align: center;
-    font-size: 0.85rem;
-
-    view-timeline-name: --revealing;
-    view-timeline-axis: block;
-
-    animation: linear 0.3s fadeIn;
-    animation-timeline: --revealing;
-    animation-range: entry 100% cover 10%;
+  #hotkeypad :global([data-sections]) {
+    display: block;
+    max-height: min(55vh, 30rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  kbd {
-    @apply bg-skin-muted;
-    border-radius: 4px;
-    padding: 2px 4px;
-    font-size: 12px;
+  #hotkeypad :global(:is([data-section='colours'], [data-section='extras']) li > div) {
+    display: none;
   }
+
   #hotkeypad {
     position: relative;
     z-index: 9999;

@@ -1,0 +1,69 @@
+---
+// The colour themes as pots of paint. In the editor they can be dragged onto the page as well,
+// see src/editor/pour.ts. Each pot wears its own theme, so it always shows the real colours.
+import { themes } from "@/lib/themes";
+---
+
+<div role="group" aria-label="Theme" class="pots print:hidden">
+  {
+    themes.map(({ value, name }) => (
+      <button type="button" class="pot" {value} data-theme={value} data-ccursor aria-label={name} title={name} />
+    ))
+  }
+</div>
+
+<script>
+  import { flood, middleOf } from "@/lib/flood";
+  import { currentTheme, setTheme } from "@/lib/themes";
+
+  const pots = document.querySelectorAll<HTMLButtonElement>(".side-column .pot");
+  const mark = () => pots.forEach((pot) => pot.setAttribute("aria-pressed", String(pot.value === currentTheme())));
+  pots.forEach((pot) =>
+    pot.addEventListener("click", () => {
+      if (pot.value !== currentTheme()) flood(middleOf(pot), () => setTheme(pot.value));
+    }),
+  );
+  mark();
+  // The editor and the Ctrl K menu change the theme too
+  new MutationObserver(mark).observe(document.body, { attributeFilter: ["data-theme"] });
+</script>
+
+<style is:global>
+  .pots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pots .pot {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgb(var(--color)) 50%, rgb(var(--color-fill)) 50%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+    color: inherit;
+    transition: scale 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  /* The text colour comes from the page, everything else in a pot from its own theme */
+  .pots .pot[aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .pots .pot:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .pots .pot:hover {
+      scale: 1.18;
+    }
+  }
+  @media (pointer: coarse) {
+    .side-column .pots .pot {
+      width: 2.125rem;
+      height: 2.125rem;
+    }
+  }
+</style>

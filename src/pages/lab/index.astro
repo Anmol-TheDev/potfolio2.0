@@ -1,0 +1,71 @@
+---
+import Exhibit from "@/components/lab/Exhibit.astro";
+import ParticlePlayground from "@/components/lab/ParticlePlayground";
+import RootSpreadDemo from "@/components/lab/RootSpreadDemo";
+import ScrollspyDemo from "@/components/lab/ScrollspyDemo";
+import Section from "@/components/Section.astro";
+import Columns from "@/layouts/Columns.astro";
+
+export const prerender = true;
+---
+
+<Columns
+  title="Lab | Anmol Singh"
+  description="Components to play with, code included: ParticleFX, a scrollspy table of contents and Root Spread."
+  path="/lab"
+>
+  {/* Above the roots behind the page, so they don't grow over the components */}
+  <Section className="relative z-10">
+    <div data-part="intro" class="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <h2 data-ccursor="lift" class="w-max max-w-full pb-4 text-3xl text-skin-base sm:hover:text-skin-hue">Components to play with</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
+        Open one and it runs right here. Drag, type and scroll, then switch to Code to read or copy
+        what's behind it.
+      </p>
+    </div>
+    <div id="components" data-list="page/exhibits" data-kind="sections" class="mt-4 grid gap-3">
+      {/* These are ready before someone opens them, so they don't change size while they open */}
+      <Exhibit
+        part="particles"
+        title="ParticleFX"
+        line="Turns any image into particles"
+        facts={{
+          "Made with": "TypeScript and a plain canvas. It has no dependencies.",
+          "On this site": "It draws the portrait in the left column.",
+          Install: "npm install package-particlefx",
+        }}
+      >
+        <ParticlePlayground client:idle />
+      </Exhibit>
+      <Exhibit
+        part="scrollspy"
+        title="Scrollspy"
+        line="A table of contents that follows along while you read"
+        facts={{
+          "Made with": "React and a single SVG path.",
+          "How it works": "It knows how long the path is up to every heading, and moves the tip there as you scroll.",
+          "Good for": "Long articles and documentation.",
+        }}
+      >
+        <ScrollspyDemo client:idle />
+      </Exhibit>
+      <Exhibit
+        part="roots"
+        title="Root Spread"
+        line="Roots that grow in from the edges"
+        facts={{
+          "Made with": "A plain canvas, without a library.",
+          "How it works": "Every step draws a short line that may split in two. Later on it splits less often, so the roots thin out.",
+          "On this site": "It grows behind every page.",
+        }}
+      >
+        <RootSpreadDemo client:idle />
+      </Exhibit>
+    </div>
+  </Section>
+</Columns>
+
+<script>
+  import { startAccordion } from "@/scripts/accordion";
+  startAccordion(document.querySelector<HTMLElement>("#components")!);
+</script>

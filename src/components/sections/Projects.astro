@@ -5,15 +5,19 @@ import { Icon } from "astro-icon/components";
 import { projects } from "@cv";
 ---
 
-<Section className={Astro.props.className} title="Projects">
-  <div class="grid grid-cols-1 gap-3 md:grid-cols-2 print:flex print:flex-col">
+<Section data-part="projects" className={Astro.props.className} title="Projects" id="projects">
+  <div data-list="projects/cards" data-kind="cards" class="grid grid-cols-1 gap-3 md:grid-cols-2 print:flex print:flex-col">
     {
       projects && projects.map(
-        ({ url, description, highlights, name, isActive, github, stack }) => {
+        ({ url, description, role, name, kind, date, isActive, github, stack }) => {
+          // Fall back to the code when there is no live site
+          const link = isActive ? url : github;
           return (
-            <div
-              role="contentinfo"
-              class="grid-span-1 group relative flex min-h-80 flex-col overflow-hidden rounded-md bg-skin-button-muted/50 p-5 shadow-sm ring-1 ring-skin-muted sm:hover:ring-2 sm:hover:ring-skin-hue sm:hover:bg-skin-muted transition-all duration-250 ease-in-out"
+            <article
+              data-item={name}
+              data-reveal
+              data-spotlight
+              class="spotlight grid-span-1 group relative flex flex-col overflow-hidden rounded-md bg-skin-button-muted/50 p-5 shadow-sm ring-1 ring-skin-muted sm:hover:ring-2 sm:hover:ring-skin-hue sm:hover:-translate-y-1 transition-all duration-300 ease-out"
             >
               <div
                 class='relative z-10 flex items-center justify-between space-x-[10px]'
@@ -21,12 +25,13 @@ import { projects } from "@cv";
                 <div class="flex items-center gap-2">
                   <Icon data-ccursor="lift" name="mdi:folder-outline" class="size-4" />
                   <div class="flex items-center gap-[6px]">
-                    {isActive ? (
+                    {link ? (
                       <a
                         class="group flex items-center gap-[6px] text-lg decoration-dotted underline-offset-[5px] hover:text-skin-hue hover:underline transition-all sm:hover:cursor-none"
-                        href={url}
-                        title={`Ver ${name}`}
+                        href={link}
+                        title={`Visit ${name}`}
                         target="_blank"
+                        rel="noopener"
                       >
                         {name}
                         <span class="text-skin-hue transition ease-linear group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
@@ -54,16 +59,16 @@ import { projects } from "@cv";
                 )}
               </div>
 
+              {kind && <p class="relative z-10 mt-1 text-xs text-skin-muted">{kind}, {date}</p>}
               <p data-ccursor="noPadding" class='relative z-10 py-3 text-sm text-skin-base'>
                 {description}
               </p>
-              <ul class='z-10 mt-1 text-sm'>
-                {highlights.map((highlight) => {
-                  return <li data-ccursor class="w-max">{highlight}</li>;
-                })}
-              </ul>
-              
-              <ul class="flex print:hidden flex-wrap gap-2 mt-4" aria-label="Technologies used">
+              {role && (
+                <p class="relative z-10 mb-3 border-0 border-l-2 border-solid border-skin-hue/60 !rounded-none pl-3 text-sm text-skin-muted">
+                  <b class="font-semibold text-skin-base">What I did: </b>{role}
+                </p>
+              )}
+              <ul class="flex print:hidden relative z-10 flex-wrap gap-2 mt-auto pt-4" aria-label="Technologies used">
                 {stack && Object.entries(stack).map(([label, icon]) => (
                   <li data-ccursor="lift" class="border-skin-hue/60 text-skin-hue print:p-0 print:bg-transparent print:text-zinc-800 flex gap-1 items-center border-solid print:border-none border rounded-md px-2 py-0.5 text-xs backdrop-blur-sm group/stack">
                     {icon &&
@@ -74,39 +79,10 @@ import { projects } from "@cv";
                   </li>
                 ))}
               </ul>
-            </div>
+            </article>
           );
         },
       )
     }
   </div>
 </Section>
-<script>
-  import { Fancybox } from "@fancyapps/ui";
-  Fancybox.bind('[data-fancybox="projects"]', { hideScrollbar: false });
-</script>
-
-<style>
-  ul {
-    @apply ml-4 list-disc space-y-1;
-    li {
-      @apply text-skin-muted marker:text-skin-hue;
-    }
-  }
-
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    font-size: 0.6rem;
-  }
-
-  footer span {
-    border-radius: 6px;
-    background: #eee;
-    color: #444;
-    font-size: 0.6rem;
-    font-weight: 500;
-    padding: 0.2rem 0.6rem;
-  }
-</style>
