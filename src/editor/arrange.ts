@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/dom";
 import { isSortable, Sortable } from "@dnd-kit/dom/sortable";
 import { getDesign, reorder, subscribe } from "./design";
+import { addressOf } from "./pick";
 import { parts } from "./parts";
 
 const { Delay, Distance } = PointerActivationConstraints;
@@ -162,7 +163,7 @@ export function startArranging() {
     unfold(list, item);
     dragging = false;
     document.body.classList.remove("dragging");
-    if (!canceled) reorder(list.dataset.list!, itemsOf(list).map(keyOf), list.original!);
+    if (!canceled) reorder(list.dataset.list!, itemsOf(list).map(keyOf), list.original!, addressOf(item));
   });
 
   // Undo and reset move things as well

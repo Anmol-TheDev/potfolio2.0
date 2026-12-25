@@ -5,6 +5,7 @@ import { currentTheme, setTheme, themes as allThemes } from "@/lib/themes";
 import { compile } from "./css";
 import { parts, wholePage, type Control, type Part } from "./parts";
 import { find } from "./pick";
+import { isBase, isPlace, placeCss, type Place } from "./place";
 
 export interface Design {
   values: Record<string, number>;
@@ -20,6 +21,8 @@ export interface Design {
   texts: Record<string, { from: string; to: string }>;
   /** CSS written by hand, by the address it is for. The whole page is "main" */
   css: Record<string, string>;
+  /** Things that were moved freely, by their address */
+  places: Record<string, Place>;
 }
 
 /**
@@ -31,7 +34,7 @@ export interface Design {
 const DESIGN = "design";
 const VERSION = 1;
 
-const nothing: Design = { values: {}, order: {}, themes: {}, styles: {}, texts: {}, css: {} };
+const nothing: Design = { values: {}, order: {}, themes: {}, styles: {}, texts: {}, css: {}, places: {} };
 
 const root = document.documentElement;
 const sheet = document.querySelector<HTMLStyleElement>("#design") ?? document.createElement("style");
@@ -53,7 +56,7 @@ function stored(): Design {
   try {
     const saved = JSON.parse(localStorage.getItem(DESIGN) ?? "{}");
     if (saved.version !== VERSION) return nothing;
-    const { values = {}, order = {}, themes = {}, styles = {}, texts = {}, css = {} }: Partial<Design> = saved;
+    const { values = {}, order = {}, themes = {}, styles = {}, texts = {}, css = {}, places = {} }: Partial<Design> = saved;
     return {
       values: Object.fromEntries(
         Object.entries(values).filter(([key, value]) => controls.has(key) && Number.isFinite(value)),
@@ -72,6 +75,11 @@ function stored(): Design {
       ),
       css: Object.fromEntries(
         Object.entries(css).filter(([address, source]) => isAddress(address) && typeof source === "string"),
+      ),
+      places: Object.fromEntries(
+        Object.entries(places)
+          .filter(([address, place]) => isAddress(address) && isPlace(place))
+          .map(([address, place]) => [address, { ...place, base: only(place.base ?? {}, (name) => isBase(name, place.base[name])) }]),
       ),
     };
   } catch {
@@ -103,6 +111,7 @@ const without = (part: Part, from: Design): Design => ({
   styles: only(from.styles, (key) => !belongsTo(part, key)),
   texts: only(from.texts, (key) => !belongsTo(part, key)),
   css: only(from.css, (key) => !belongsTo(part, key)),
+  places: only(from.places, (key) => !belongsTo(part, key)),
 });
 
 export const isPartEdited = (part: Part) => keysOf(design).some((key) => belongsTo(part, key));
@@ -136,10 +145,11 @@ const lines = (style: Record<string, string>, end = "") =>
 /**
  * The CSS of single elements, and what was written by hand. In a layer, !important wins from
  * every class on the site, and the first layer wins from the next: written CSS, then one
- * element, then everything alike.
+ * element, then everything alike, and last what moved things need.
  */
-function elementCss({ styles, css }: Design) {
-  const layers: Record<"written" | "one" | "alike", string[]> = { written: [], one: [], alike: [] };
+function elementCss({ styles, css, places }: Pick<Design, "styles" | "css" | "places">) {
+  const [spots, bases] = placeCss(places);
+  const layers: Record<"written" | "one" | "alike" | "moved", string[]> = { written: [], one: [spots], alike: [], moved: [bases] };
   for (const [address, source] of Object.entries(css)) layers.written.push(compile(address, source).css);
   for (const [address, { display, ...style }] of Object.entries(styles)) {
     const layer = layers[isAlike(address) ? "alike" : "one"];
@@ -150,7 +160,7 @@ function elementCss({ styles, css }: Design) {
   }
   const filled = Object.entries(layers).filter(([, rules]) => rules.join(""));
   if (!filled.length) return "";
-  return `@layer visitor-written, visitor-one, visitor-alike;\n${filled.map(([name, rules]) => `@layer visitor-${name} {\n${rules.join("\n")}\n}`).join("\n")}`;
+  return `@layer visitor-written, visitor-one, visitor-alike, visitor-moved;\n${filled.map(([name, rules]) => `@layer visitor-${name} {\n${rules.join("\n")}\n}`).join("\n")}`;
 }
 /** Addresses of one element count positions or end in a name. Those of all alike don't */
 const isAlike = (address: string) => !/:nth-of-type\(\d+\)$|"\]$/.test(address);
@@ -167,20 +177,40 @@ export const partCss = (part: Part) =>
 
 // ─── Showing it ──────────────────────────────────────────────────────────────
 
-/** Gives the parts their themes and puts the lists in order. What moves, slides to its new place */
-function apply(next: Design) {
-  const items = [...document.querySelectorAll<HTMLElement>("[data-list] > *")];
-  const before = items.map((item) => item.getBoundingClientRect());
-  if (!window.applyDesign(next) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+/** Makes a change to the page. What moves because of it, slides to its new place */
+function slide(items: HTMLElement[], change: () => void) {
+  const at = () => items.map((item) => item.getBoundingClientRect());
+  const before = at();
+  change();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const after = at();
+  const way = items.map((_, i) => [before[i].left - after[i].left, before[i].top - after[i].top]);
   items.forEach((item, i) => {
-    const { left, top } = item.getBoundingClientRect();
-    const [x, y] = [before[i].left - left, before[i].top - top];
-    if (x || y)
-      item.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], {
-        duration: 300,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-      });
+    let [x, y] = way[i];
+    // What is around it slides too, and takes it along
+    const around = items.findIndex((other) => other !== item && other.contains(item));
+    if (around >= 0) [x, y] = [x - way[around][0], y - way[around][1]];
+    if (Math.hypot(x, y) < 1) return;
+    item.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], {
+      duration: Math.min(300 + Math.hypot(x, y) / 4, 600),
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      composite: "add",
+    });
   });
+}
+
+const listed = () => [...document.querySelectorAll<HTMLElement>("[data-list] > *")];
+const moved = (...designs: Design[]) =>
+  [...new Set(designs.flatMap(({ places }) => Object.keys(places)))].map(find).filter((element) => element !== undefined);
+
+/** The design the page has right now */
+let shown: Design = nothing;
+/** Everything but the CSS: the themes of the parts, the order of the lists and the texts */
+const apply = (next: Design) => window.applyDesign(next);
+function show(next: Design, change: () => void) {
+  const items = new Set([...(shown.order === next.order ? [] : listed()), ...(shown.places === next.places ? [] : moved(shown, next))]);
+  shown = next;
+  slide([...items], change);
 }
 
 function paint() {
@@ -204,9 +234,12 @@ function save(css: string) {
 }
 
 function render(store = true) {
-  apply(design);
-  const css = paint();
-  if (store) save(css);
+  show(design, () => {
+    apply(design);
+    paint();
+    clearPreview();
+  });
+  if (store) save(sheet.textContent!);
   window.savedDesign = design;
   root.classList.toggle("edited", isEdited(design));
   root.classList.remove("cleared");
@@ -215,9 +248,21 @@ function render(store = true) {
 
 /** Shows the page as it was, for as long as it is on */
 export function compare(on: boolean) {
-  sheet.disabled = on;
-  apply(on ? nothing : design);
+  show(on ? nothing : design, () => {
+    sheet.disabled = on;
+    apply(on ? nothing : design);
+  });
 }
+
+/** What is being moved has its styles on the element itself. This takes them off again */
+let letGo: (() => void) | undefined;
+export const preview = (undo: () => void) => void (letGo = undo);
+function clearPreview() {
+  letGo?.();
+  letGo = undefined;
+}
+/** Lets an element go back to where it was */
+export const endPreview = (element: HTMLElement) => slide([element], clearPreview);
 
 // ─── Changing it ─────────────────────────────────────────────────────────────
 
@@ -263,7 +308,7 @@ export function pour(part: Part, theme?: string) {
   commit({ ...design, themes });
 }
 
-/** Takes over a new look, such as one from surprise.ts. What someone wrote or hid stays */
+/** Takes over a new look, such as one from surprise.ts. What someone wrote, moved or hid stays */
 export const replace = (look: Pick<Design, "values" | "themes">, theme: string) =>
   commit(
     {
@@ -275,6 +320,28 @@ export const replace = (look: Pick<Design, "values" | "themes">, theme: string) 
     },
     { theme },
   );
+
+/** Puts an element in a place, or back without one */
+export function putAt(address: string, place?: Place, key = "") {
+  const places = { ...design.places, [address]: place! };
+  if (!place) delete places[address];
+  if (place || address in design.places) commit({ ...design, places }, { key: key && `${address} ${key}` });
+  else clearPreview();
+}
+const inOrder = (address: string) =>
+  Object.keys(design.places).filter((key) => key !== address).sort((a, b) => design.places[a].z - design.places[b].z);
+/** The z-index that is in front of everything else that was moved */
+export const inFront = (address: string) => (design.places[inOrder(address).at(-1)!]?.z ?? 0) + 1;
+/** Brings something that was moved in front of the others, or behind them */
+export function layer(address: string, way: "front" | "back") {
+  const others = inOrder(address);
+  const order = way === "front" ? [...others, address] : [address, ...others];
+  commit({ ...design, places: Object.fromEntries(order.map((key, i) => [key, { ...design.places[key], z: i + 1 }])) });
+}
+
+/** Brings everything back to its own place, and lists in their own order */
+export const tidy = () => commit({ ...design, places: {}, order: {} });
+export const isTidy = ({ places, order }: Design) => !Object.keys(places).length && !Object.keys(order).length;
 
 /** Sets CSS properties of an element. Undefined takes one off again */
 export function setStyle(address: string, change: Record<string, string | undefined>, key = "") {
@@ -302,17 +369,19 @@ export function setCss(address: string, source: string) {
 /** Everything that was done to these addresses and what is inside them */
 const touches = (addresses: string[], key: string) => addresses.some((address) => key === address || key.startsWith(`${address}|`) || key.startsWith(`${address} `));
 export const isTouched = (addresses: string[]) =>
-  [design.styles, design.texts, design.css].flatMap(Object.keys).some((key) => touches(addresses, key));
+  [design.styles, design.texts, design.css, design.places].flatMap(Object.keys).some((key) => touches(addresses, key));
 export function clearElement(addresses: string[]) {
   const keep = (key: string) => !touches(addresses, key);
-  commit({ ...design, styles: only(design.styles, keep), texts: only(design.texts, keep), css: only(design.css, keep) });
+  commit({ ...design, styles: only(design.styles, keep), texts: only(design.texts, keep), css: only(design.css, keep), places: only(design.places, keep) });
 }
 
-/** Saves the order of a list after a drag. Back in the first order is the same as not moved */
-export function reorder(list: string, names: string[], original: string[]) {
+/** Saves the order of a list after a drag. Back in the first order is the same as not moved.
+ *  What was sorted into a list has no place of its own any more */
+export function reorder(list: string, names: string[], original: string[], address: string) {
   const order = { ...design.order, [list]: names };
   if (names.join() === original.join()) delete order[list];
-  if (JSON.stringify(order) !== JSON.stringify(design.order)) commit({ ...design, order });
+  const places = only(design.places, (key) => key !== address);
+  if (JSON.stringify(order) !== JSON.stringify(design.order) || address in design.places) commit({ ...design, order, places });
 }
 
 /** Clears one part, or everything */
@@ -346,8 +415,8 @@ export function originals(part: Part): Record<string, number> {
 
 /** The CSS properties of an element without what was done to it */
 export function originalStyle(address: string, addresses: string[], names: string[]): Record<string, string> {
-  const styles = only(design.styles, (key) => !addresses.includes(key));
-  return look({ ...design, styles }, () => {
+  const others = (key: string) => !addresses.includes(key);
+  return look({ ...design, styles: only(design.styles, others), places: only(design.places, others) }, () => {
     const element = find(address);
     const style = element && getComputedStyle(element);
     return Object.fromEntries(names.map((name) => [name, style?.getPropertyValue(name) ?? ""]));

@@ -4,14 +4,36 @@
 const quote = (text: string) => `"${text.replace(/["\\]/g, "\\$&")}"`;
 
 /** Classes that come and go while the page runs */
-const TEMPORARY = /^(picked|hovered|aimed|revealed|revealing|in-focus|arranged|folded|has-dots|astro-.*)$/;
+const TEMPORARY = /^(picked|holdable|alike|hovered|aimed|revealed|revealing|in-focus|arranged|folded|has-dots|astro-.*)$/;
 
-/** What a click means: a whole icon and not a line of it, a paragraph and not one word of it */
+/** What can be picked: a whole icon and not a line of it, a paragraph and not one word of it */
 export function pickable(from: Element | null): HTMLElement | undefined {
   let element = from?.closest("svg")?.parentElement?.closest("svg") ?? from?.closest("svg") ?? from;
   element = element?.closest("[data-text]") ?? element;
+  // The dots of the portrait are drawn on the card, so the picture can't go without it
+  element = element?.closest(".has-dots figure")?.closest("[data-part]") ?? element;
   while (element?.matches("astro-island, astro-slot, .grip, .grip *")) element = element.parentElement;
   return element?.closest("[data-part]") ? (element as HTMLElement) : undefined;
+}
+
+/** What someone means who points at something: the card, the button or the title */
+export function thingAt(target: Element): HTMLElement | undefined {
+  const inner = pickable(target);
+  if (!inner) return;
+  const part = partOf(inner);
+  for (const kind of ["[data-item]", "a, button", "h1, h2, h3, h4, h5, h6, p, li, pre, figure, .role-swap", "svg, img, canvas"]) {
+    const thing = inner.closest<HTMLElement>(kind);
+    if (thing && part.contains(thing)) return thing;
+  }
+  return part;
+}
+
+/** What a click picks: first the thing, then what is under the pointer inside it */
+export function aimAt(target: Element, picked?: Element): HTMLElement | undefined {
+  const thing = thingAt(target);
+  if (!thing || !picked || !thing.contains(picked)) return thing;
+  // Next to the things in a part there is only the part
+  return thing.hasAttribute("data-part") && thing !== picked ? thing : pickable(target);
 }
 
 export const partOf = (element: Element) => element.closest<HTMLElement>("[data-part]")!;

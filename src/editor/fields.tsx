@@ -1,7 +1,7 @@
 // The parts of the panel that change a single element
 import { Segmented } from "@/components/lab/controls";
 import { StagedSlider } from "@/components/lab/StagedSlider";
-import { rgba } from "./health";
+import { rgba } from "./rgba";
 import type { ColourField, Get, Group } from "./look";
 
 const boxed = "rounded-md border border-foreground/10 bg-foreground/[0.04] px-3.5 py-3";

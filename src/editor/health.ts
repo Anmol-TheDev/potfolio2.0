@@ -1,23 +1,8 @@
 // Looks at the page after a change, and tells when something went wrong that is easy to miss.
 // It only warns: a strange page can be exactly what someone wants.
+import { rgba } from "./rgba";
 import { withoutChanges } from "./design";
 import { nameOf, textNodesOf } from "./pick";
-
-const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-const known = new Map<string, number[]>();
-/** Any CSS colour as [red, green, blue, opacity] */
-export function rgba(colour: string): number[] {
-  let result = known.get(colour);
-  if (!result) {
-    pen.clearRect(0, 0, 1, 1);
-    pen.fillStyle = "#000";
-    pen.fillStyle = colour;
-    pen.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
-    known.set(colour, (result = [r, g, b, a / 255]));
-  }
-  return result;
-}
 
 const light = (colour: number[]) => {
   const [r, g, b] = colour.map((value) => ((value /= 255), value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
