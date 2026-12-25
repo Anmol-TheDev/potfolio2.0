@@ -1,3 +1,4 @@
+// After context-cursor by Pavel Laptev (https://github.com/PavelLaptev/context-cursor, MIT)
 import { addCursor, setStyles } from "./chunks";
 import contextMode from "./modes/contextMode";
 import propNames from "./propNames";

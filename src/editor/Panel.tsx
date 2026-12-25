@@ -40,8 +40,6 @@ import { startPouring } from "./pour";
 import { surprise } from "./surprise";
 import { canType, isTyping, startTyping, stopTyping, typeableAt } from "./typing";
 
-const makers = { me: "Built by me", others: "Borrowed" };
-
 /** All three buttons on one line */
 const small = "flex-1 !h-10 !px-2 !text-[0.8125rem] disabled:pointer-events-none disabled:opacity-45";
 
@@ -186,37 +184,6 @@ function SurpriseButton({ onRoll }: { onRoll: (at: Point) => string }) {
         {name || "A whole new look. Undo brings yours back."}
       </p>
     </div>
-  );
-}
-
-function Credit({ part }: { part: Part }) {
-  return (
-    <p className="text-xs leading-relaxed text-muted-foreground">
-      {part.by && (
-        <b data-by={part.by} className="editor-maker mr-2 font-semibold">
-          {makers[part.by]}
-        </b>
-      )}
-      {part.credit?.map(({ text, link }) => (
-        <span key={text}>
-          {text}
-          {link && (
-            <>
-              {" "}
-              <a
-                href={link.href}
-                className="text-foreground underline decoration-dotted underline-offset-4"
-                {...(link.href.startsWith("http") && { target: "_blank", rel: "noopener" })}
-              >
-                {link.name}
-              </a>
-              .
-            </>
-          )}{" "}
-        </span>
-      ))}
-      {!part.by && !part.credit && "Part of the page's structure."}
-    </p>
   );
 }
 
@@ -403,11 +370,9 @@ export function Panel({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    for (const { id, name, by } of here) {
+    for (const { id, name } of here) {
       const element = document.querySelector<HTMLElement>(`[data-part="${id}"]`);
-      if (!element) continue;
-      element.dataset.name = name;
-      if (by) element.dataset.by = by;
+      if (element) element.dataset.name = name;
     }
   }, [here]);
 
@@ -573,7 +538,6 @@ export function Panel({ onClose }: { onClose: () => void }) {
                 />
               ))}
             </div>
-            <Credit part={part} />
           </>
         )}
       </div>

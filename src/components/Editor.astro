@@ -26,24 +26,11 @@
   }
 
   @media screen {
-    /* My own work has a solid line in the theme's colour, borrowed work a dashed grey one */
-    .editing :is([data-part], .editor-maker) {
-      --mark: rgb(var(--color-text-muted));
-    }
-    .editing [data-by="me"] {
-      --mark: var(--primary);
-    }
-    .editor-maker {
-      color: var(--mark);
-    }
-
     .editing [data-part] {
+      --mark: var(--primary);
       position: relative;
       outline: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);
       outline-offset: 2px;
-    }
-    .editing [data-part][data-by="others"] {
-      outline-style: dashed;
     }
     /* These have no edge of their own, so the line gets some distance to the text */
     .editing :is(section, .note)[data-part]:not(#about) {

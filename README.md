@@ -51,4 +51,4 @@ This will start the development server at `http://localhost:4321`.
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See `LICENSE` for more information. The code that came from others, and its licences, is in `THIRD-PARTY-LICENSES.md`.

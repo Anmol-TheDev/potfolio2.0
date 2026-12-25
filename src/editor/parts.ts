@@ -1,4 +1,4 @@
-// Everything that can be edited, and who made it. An element with data-part="projects" in the
+// Everything that can be edited. An element with data-part="projects" in the
 // page belongs to the entry "projects" here. To make something new editable, add both.
 import type { SliderConfig } from "@/components/lab/StagedSlider";
 import { accent, hueOf, themeColour } from "./colour";
@@ -17,10 +17,8 @@ export interface Control extends Omit<SliderConfig, "defaultVal"> {
 export interface Part {
   id: string;
   name: string;
-  by?: "me" | "others";
   /** What else someone can do with it, besides the sliders */
   hint?: string;
-  credit?: { text: string; link?: { name: string; href: string } }[];
   controls: Control[];
 }
 
@@ -74,12 +72,11 @@ const tilt = (selector: string, max: number): Control => ({
   read: ({ rotate }) => parseFloat(rotate) || 0,
 });
 
-const exhibit = (id: string, name: string, about: Pick<Part, "by" | "credit"> = { by: "me" }): Part => {
+const exhibit = (id: string, name: string): Part => {
   const box = `main .exhibit[data-part="${id}"]`;
   return {
     id,
     name,
-    ...about,
     controls: [corners(box), px("Border", box, "border-width", [0, 8, 9]), tilt(box, 6)],
   };
 };
@@ -93,10 +90,6 @@ export const wholePage: Part = {
   id: "page",
   name: "Whole page",
   hint: "This is the real page. Drag a colour onto any part of it, or click a part to change it. Click again to pick anything inside it, and double-click text to type.",
-  credit: [
-    { text: "The cursor is by", link: { name: "Pavel Laptev", href: "https://github.com/PavelLaptev/context-cursor" } },
-    { text: "The plants are after", link: { name: "Anthony Fu", href: "https://github.com/antfu/antfu.me" } },
-  ],
   controls: [
     {
       id: "accent",
@@ -128,8 +121,6 @@ export const parts: Part[] = [
   {
     id: "hero",
     name: "Profile card",
-    by: "me",
-    credit: [{ text: "The portrait is drawn by ParticleFX,", link: { name: "my npm library", href: "/lab/particlefx#particlefx" } }],
     controls: [
       // The dots have a box of their own, which cuts them off at the corners
       corners("#about, #about .dots", 72),
@@ -151,11 +142,6 @@ export const parts: Part[] = [
   {
     id: "menu",
     name: "Ctrl K menu",
-    by: "others",
-    credit: [
-      { text: "The menu is", link: { name: "hotkeypad by jesubohr", href: "https://github.com/jesubohr/hotkeypad" } },
-      { text: "Its setup is by", link: { name: "midudev", href: "https://github.com/midudev/minimalist-portfolio-json" } },
-    ],
     controls: [corners(".side-column .footer-button", 80), tilt(".side-column .footer-button", 18)],
   },
   {
@@ -254,20 +240,13 @@ export const parts: Part[] = [
       px("Text", '#content [data-part="intro"] p', "font-size", [11, 23, 13]),
     ],
   },
-  exhibit("particles", "ParticleFX", {
-    by: "me",
-    credit: [{ text: "Published as", link: { name: "package-particlefx", href: "https://www.npmjs.com/package/package-particlefx" } }],
-  }),
-  exhibit("slider", "Staged slider", { by: "me", credit: [{ text: "The sliders in this panel are the same component." }] }),
+  exhibit("particles", "ParticleFX"),
+  exhibit("slider", "Staged slider"),
   exhibit("scrollspy", "Scrollspy"),
-  exhibit("plants", "Plants", {
-    by: "others",
-    credit: [{ text: "After ArtPlum.vue by", link: { name: "Anthony Fu", href: "https://github.com/antfu/antfu.me" } }],
-  }),
+  exhibit("plants", "Plants"),
   {
     id: "note",
     name: "Note",
-    by: "me",
     controls: [
       px("Text", "main .note[data-part] :is(p, li)", "font-size", [13, 25, 13]),
       px("Line height", "main .note[data-part] :is(p, li)", "line-height", [18, 46, 15]),

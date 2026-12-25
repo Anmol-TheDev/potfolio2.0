@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { growPlants } from "@/scripts/plants";
-import { Button, LinkButton } from "./controls";
+import { Button } from "./controls";
 import { Showcase } from "./Showcase";
 import { StagedSlider, type SliderConfig } from "./StagedSlider";
 
@@ -37,7 +37,7 @@ export default function PlantsDemo() {
   return (
     <Showcase
       title="Plants"
-      about="The branches that grow behind this page, no two alike. Change how they grow. The idea is Anthony Fu's."
+      about="The branches that grow behind this page, no two alike. Change how they grow."
       file="plants.ts"
       code={source}
       controls={
@@ -48,12 +48,9 @@ export default function PlantsDemo() {
         </>
       }
       actions={
-        <>
-          <Button look="primary" icon="plant" onClick={grow} className="max-lg:w-full lg:mr-auto">
-            Grow again
-          </Button>
-          <LinkButton icon="github" href="https://github.com/antfu/antfu.me">Original by Anthony Fu</LinkButton>
-        </>
+        <Button look="primary" icon="plant" onClick={grow} className="max-lg:w-full lg:mr-auto">
+          Grow again
+        </Button>
       }
     >
       <div className="h-60 rounded-none sm:h-72">
