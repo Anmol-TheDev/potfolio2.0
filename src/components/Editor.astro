@@ -82,6 +82,115 @@
       }
     }
 
+    /* What can be moved has a grip instead of a label */
+    .editing [data-part]:has(> .grip)::before {
+      content: none;
+    }
+    .grip {
+      position: absolute;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: rgb(var(--color-text-muted));
+      touch-action: none;
+      user-select: none;
+    }
+    /* On cards: small, in the middle of the top edge */
+    .grip:not(.grip-tab) {
+      top: 0;
+      left: 50%;
+      padding: 0.35rem 1rem 0.5rem;
+      translate: -50% 0;
+      opacity: 0.55;
+      transition: opacity 0.15s ease;
+    }
+    :hover > .grip,
+    .grip:focus-visible {
+      opacity: 1;
+    }
+    /* On sections: a tab with their name */
+    .grip-tab {
+      top: 0;
+      right: 0;
+      padding: 0.3rem 0.75rem;
+      border-radius: 0 0 0 0.5rem;
+      background: var(--mark);
+      color: rgb(var(--color-fill));
+      font: 500 0.75rem/1.5 "JetBrains Mono", monospace;
+    }
+    section > .grip-tab {
+      top: -12px;
+      right: -12px;
+    }
+    /* These have a title on the left and buttons on the right */
+    .exhibit > .grip-tab {
+      right: 50%;
+      padding-block: 0.1rem;
+      border-radius: 0 0 0.5rem 0.5rem;
+      translate: 50% 0;
+    }
+
+    .editing [data-kind="cards"] > *,
+    .editing [data-kind="chips"] > * {
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* The panel makes room while something is dragged */
+    .editor {
+      transition: opacity 0.2s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dragging .editor {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* In the hand */
+    [data-item][data-dnd-dragging],
+    [data-part][data-dnd-dragging] {
+      background: linear-gradient(rgba(var(--color-button-muted), 0.7) 0 0), rgb(var(--color-fill));
+      box-shadow: 0 0 0 2px var(--own), 0 22px 50px rgb(0 0 0 / 0.4);
+      outline: none !important;
+    }
+    /* Where it will land */
+    [data-dnd-placeholder] {
+      visibility: visible !important;
+      background: rgba(var(--foreground), 0.04) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      outline: 2px dashed var(--own) !important;
+      outline-offset: -2px !important;
+    }
+    [data-dnd-placeholder] > * {
+      visibility: hidden;
+    }
+
+    /* Sections show only their title while one of them is dragged */
+    .folded {
+      position: relative;
+    }
+    .folded > :is(section, .exhibit)[data-part],
+    .folded > article[data-item] {
+      height: 4.5rem;
+      margin-top: 0.75rem !important;
+      padding: 0.9rem 1.25rem;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      outline-offset: -1px !important;
+      background-color: rgba(var(--color-button-muted), 0.5);
+    }
+    .folded > .exhibit[data-part] {
+      padding: 0;
+    }
+    .folded.grid {
+      row-gap: 0;
+    }
+    .folded > section > .grip-tab {
+      top: 0;
+      right: 0;
+    }
+
     .editor {
       position: fixed;
       z-index: 40;
@@ -141,6 +250,10 @@
     }
     .editor-body {
       overflow: visible;
+    }
+    .dragging .editor {
+      opacity: 1;
+      translate: 0 100%;
     }
     .editing main {
       padding-bottom: 56dvh;

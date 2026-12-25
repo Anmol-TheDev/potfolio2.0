@@ -1,7 +1,24 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from "react";
 import { Button, CopyButton } from "@/components/lab/controls";
 import { StagedSlider } from "@/components/lab/StagedSlider";
-import { change, elementOf, getDesign, originals, partCss, partsHere, reset, subscribe } from "./design";
+import { isDragging, startArranging } from "./arrange";
+import {
+  canRedo,
+  canUndo,
+  change,
+  compare,
+  elementOf,
+  getDesign,
+  isEdited,
+  isPartEdited,
+  originals,
+  partCss,
+  partsHere,
+  redo,
+  reset,
+  subscribe,
+  undo,
+} from "./design";
 import { parts, wholePage, type Part } from "./parts";
 
 const makers = { me: "Built by me", others: "Borrowed" };
@@ -26,6 +43,56 @@ function usePageChanges() {
     };
   }, []);
   return changes;
+}
+
+const icons = {
+  undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+  redo: "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3",
+  original: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  close: "M6 6l12 12M18 6 6 18",
+};
+
+function IconButton({ icon, label, ...rest }: { icon: keyof typeof icons; label: string } & ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className="flex size-9 shrink-0 touch-none select-none items-center justify-center rounded-md text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-foreground/20"
+      {...rest}
+    >
+      <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+        <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d={icons[icon]} />
+      </svg>
+    </button>
+  );
+}
+
+/** Shows the page without the changes for as long as it is held */
+function CompareButton({ disabled }: { disabled: boolean }) {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!held) return;
+    compare(true);
+    const release = () => setHeld(false);
+    const events = ["pointerup", "pointercancel", "keyup", "blur"];
+    events.forEach((name) => addEventListener(name, release));
+    return () => {
+      events.forEach((name) => removeEventListener(name, release));
+      compare(false);
+    };
+  }, [held]);
+  return (
+    <IconButton
+      icon="original"
+      label="Hold to see the original"
+      disabled={disabled}
+      aria-pressed={held}
+      onPointerDown={() => setHeld(true)}
+      onKeyDown={(event) => [" ", "Enter"].includes(event.key) && setHeld(true)}
+      onContextMenu={(event) => event.preventDefault()}
+    />
+  );
 }
 
 function Credit({ part }: { part: Part }) {
@@ -92,7 +159,7 @@ function Css({ code }: { code: string }) {
 export function Panel({ onClose }: { onClose: () => void }) {
   const design = useSyncExternalStore(subscribe, getDesign);
   const [part, setPart] = useState<Part>(wholePage);
-  const [side, setSide] = useState<"left" | "right">("right");
+  const [side, setSide] = useState<"left" | "right">("left");
   const panel = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const changes = usePageChanges();
@@ -102,9 +169,9 @@ export function Panel({ onClose }: { onClose: () => void }) {
   const before = useMemo(() => originals(part), [part, changes]);
   const controls = part.controls.filter((control) => !control.wide || !isPhone());
   const css = partCss(part);
-  const edited = Object.keys(design).length > 0;
+  const edited = isEdited(design);
   // "Size of everything" changes the rem. The panel is made of rems, and this keeps its size
-  const zoom = 16 / (design["page.size-of-everything"] ?? 16);
+  const zoom = 16 / (design.values["page.size-of-everything"] ?? 16);
 
   const pick = (next: Part, scroll: boolean) => {
     setPart(next);
@@ -147,11 +214,28 @@ export function Panel({ onClose }: { onClose: () => void }) {
     return () => element?.classList.remove("picked");
   }, [part]);
 
+  useEffect(startArranging, []);
+
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      const typing = (event.target as Element).closest?.("input[type=text], textarea");
+      const key = event.key.toLowerCase();
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || typing || isDragging()) return;
+      if (key !== "z" && key !== "y") return;
+      event.preventDefault();
+      if (key === "y" || event.shiftKey) redo();
+      else undo();
+    };
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, []);
+
   // Runs before the Ctrl K menu hears the key, so Escape only closes the one on top
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
       const menu = document.querySelector<HTMLElement>("#hotkeypad");
-      if (event.key === "Escape" && menu?.style.visibility !== "visible") onClose();
+      // While something is dragged, Escape puts it back
+      if (event.key === "Escape" && !isDragging() && menu?.style.visibility !== "visible") onClose();
     };
     document.addEventListener("keydown", escape, true);
     return () => document.removeEventListener("keydown", escape, true);
@@ -161,7 +245,7 @@ export function Panel({ onClose }: { onClose: () => void }) {
   useEffect(focusPanel, []);
 
   // The button that was pressed is disabled now, so the focus needs a new place
-  const undo = (what?: Part) => {
+  const clear = (what?: Part) => {
     reset(what);
     focusPanel();
   };
@@ -176,9 +260,9 @@ export function Panel({ onClose }: { onClose: () => void }) {
       className="editor font-sans text-foreground"
       style={{ zoom, "--zoom": zoom } as CSSProperties}
     >
-      <header className="flex items-center gap-3 p-3 pl-4">
-        <label className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold">
-          Editing
+      <header className="flex items-center gap-0.5 p-3 pl-4">
+        <label className="mr-1.5 flex min-w-0 flex-1">
+          <span className="sr-only">Editing</span>
           <select
             value={part.id}
             onChange={(event) => pick(here.find(({ id }) => id === event.target.value)!, true)}
@@ -191,24 +275,14 @@ export function Panel({ onClose }: { onClose: () => void }) {
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          aria-label="Close the editor"
-          onClick={onClose}
-          className="flex size-9 items-center justify-center rounded-md text-foreground hover:bg-foreground/10"
-        >
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-            <path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
+        <IconButton icon="undo" label="Undo" disabled={!canUndo()} onClick={undo} />
+        <IconButton icon="redo" label="Redo" disabled={!canRedo()} onClick={redo} />
+        <CompareButton disabled={!edited} />
+        <IconButton icon="close" label="Close the editor" onClick={onClose} />
       </header>
 
       <div ref={body} className="editor-body grid auto-rows-max gap-3 pb-3 pl-4 pr-2 max-md:pr-4">
-        {part === wholePage && (
-          <p className="text-sm leading-relaxed text-foreground">
-            This is the real page. Click any part of it, then change it here.
-          </p>
-        )}
+        {part.hint && <p className="text-sm leading-relaxed text-foreground">{part.hint}</p>}
         <Credit part={part} />
         <div className="grid gap-1.5">
           {controls.map((control) => (
@@ -216,7 +290,7 @@ export function Panel({ onClose }: { onClose: () => void }) {
               key={`${part.id}.${control.id}`}
               stacked
               config={{ ...control, defaultVal: before[control.id] }}
-              value={design[`${part.id}.${control.id}`] ?? before[control.id]}
+              value={design.values[`${part.id}.${control.id}`] ?? before[control.id]}
               onChange={(value) => change(part, control, value)}
             />
           ))}
@@ -227,10 +301,10 @@ export function Panel({ onClose }: { onClose: () => void }) {
         <Css code={css} />
         <div className="flex gap-2">
           <CopyButton text={css} label="Copy CSS" disabled={!css} className={small} />
-          <Button onClick={() => undo(part)} disabled={!css} className={small}>
+          <Button onClick={() => clear(part)} disabled={!isPartEdited(part)} className={small}>
             Reset part
           </Button>
-          <Button onClick={() => undo()} disabled={!edited} className={small}>
+          <Button onClick={() => clear()} disabled={!edited} className={small}>
             Reset all
           </Button>
         </div>

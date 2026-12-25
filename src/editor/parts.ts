@@ -18,6 +18,8 @@ export interface Part {
   id: string;
   name: string;
   by?: "me" | "others";
+  /** What else someone can do with it, besides the sliders */
+  hint?: string;
   credit?: { text: string; link?: { name: string; href: string } }[];
   controls: Control[];
 }
@@ -90,6 +92,7 @@ const cards = "#projects article";
 export const wholePage: Part = {
   id: "page",
   name: "Whole page",
+  hint: "This is the real page. Click a part to change it, or drag it by its name to move it.",
   credit: [
     { text: "The cursor is by", link: { name: "Pavel Laptev", href: "https://github.com/PavelLaptev/context-cursor" } },
     { text: "The plants are after", link: { name: "Anthony Fu", href: "https://github.com/antfu/antfu.me" } },
@@ -177,6 +180,7 @@ export const parts: Part[] = [
   {
     id: "projects",
     name: "Projects",
+    hint: "Drag a card to move it.",
     controls: [
       {
         id: "columns",
@@ -213,6 +217,7 @@ export const parts: Part[] = [
   {
     id: "skills",
     name: "Skills",
+    hint: "Drag a skill to move it within its row.",
     controls: [
       heading("skills"),
       corners("#skills li", 24),
