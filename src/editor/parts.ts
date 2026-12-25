@@ -92,7 +92,7 @@ const cards = "#projects article";
 export const wholePage: Part = {
   id: "page",
   name: "Whole page",
-  hint: "This is the real page. Click a part to change it, or drag it by its name to move it.",
+  hint: "This is the real page. Drag a colour onto any part of it, or click a part to change it.",
   credit: [
     { text: "The cursor is by", link: { name: "Pavel Laptev", href: "https://github.com/PavelLaptev/context-cursor" } },
     { text: "The plants are after", link: { name: "Anthony Fu", href: "https://github.com/antfu/antfu.me" } },

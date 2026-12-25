@@ -41,6 +41,11 @@ async function prepareReact() {
 
 async function open() {
   if (loading) return;
+  // ?original shows the page without the visitor's design. Editing needs the design
+  if (root.classList.contains("original")) {
+    remember(true);
+    return location.replace(location.pathname);
+  }
   loading = true;
   try {
     if (import.meta.env.DEV) await prepareReact();
@@ -61,10 +66,17 @@ button.addEventListener("click", () => (unmount ? close() : open()));
 document.querySelector("#edit-reset")!.addEventListener("click", async () => {
   const { reset } = await import("./design");
   reset();
+  // Shows the way back, until the next change
+  root.classList.add("cleared");
+  document.querySelector<HTMLElement>("#edit-undo")!.focus({ preventScroll: true });
+});
+document.querySelector("#edit-undo")!.addEventListener("click", async () => {
+  const { undo } = await import("./design");
+  undo();
   button.focus({ preventScroll: true });
 });
 
 // Stays open while someone walks through the pages
-if (sessionStorage.getItem("editing") === "on") open();
+if (sessionStorage.getItem("editing") === "on" && !root.classList.contains("original")) open();
 // The accent has to follow the theme, also when the editor is closed
 else if (root.classList.contains("edited")) import("./design");

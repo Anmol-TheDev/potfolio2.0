@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from "react";
 import { Button, CopyButton } from "@/components/lab/controls";
 import { StagedSlider } from "@/components/lab/StagedSlider";
-import { isDragging, startArranging } from "./arrange";
+import { flood, middleOf, type Point } from "@/lib/flood";
+import { currentTheme, themes } from "@/lib/themes";
+import { startArranging } from "./arrange";
 import {
   canRedo,
   canUndo,
@@ -11,15 +13,18 @@ import {
   getDesign,
   isEdited,
   isPartEdited,
+  isSaved,
   originals,
   partCss,
   partsHere,
+  pour,
   redo,
   reset,
   subscribe,
   undo,
 } from "./design";
 import { parts, wholePage, type Part } from "./parts";
+import { startPouring } from "./pour";
 
 const makers = { me: "Built by me", others: "Borrowed" };
 
@@ -27,6 +32,7 @@ const makers = { me: "Built by me", others: "Borrowed" };
 const small = "flex-1 !h-10 !px-2 !text-[0.8125rem] disabled:pointer-events-none disabled:opacity-45";
 
 const isPhone = () => matchMedia("(max-width: 767.98px)").matches;
+const isDragging = () => document.body.classList.contains("dragging");
 
 /** Goes up when the window or the theme changes, because the page's own values change with them */
 function usePageChanges() {
@@ -95,6 +101,47 @@ function CompareButton({ disabled }: { disabled: boolean }) {
   );
 }
 
+/** Drag a theme onto the page, or click it to use it on the part that is being edited */
+function Themes({ part, own, onPour }: { part: Part; own?: string; onPour: (part: Part, theme: string | undefined, at: Point) => void }) {
+  const page = part === wholePage;
+  const picked = page ? currentTheme() : own;
+  return (
+    <div className="grid gap-3 rounded-md border border-foreground/10 bg-foreground/[0.04] px-3.5 pb-3.5 pt-3">
+      <p className="flex justify-between text-[0.8125rem] text-muted-foreground">
+        <span>Theme</span>
+        <span aria-live="polite">{themes.find(({ value }) => value === picked)?.name ?? "Same as the page"}</span>
+      </p>
+      <div role="group" aria-label="Theme" className="pots !flex-nowrap justify-between !gap-0">
+        {!page && (
+          <button
+            type="button"
+            className="pot pot-none"
+            aria-label="Same as the page"
+            title="Same as the page"
+            aria-pressed={!picked}
+            onClick={({ currentTarget }) => picked && onPour(part, undefined, middleOf(currentTarget))}
+          />
+        )}
+        {themes.map((theme) => (
+          <button
+            key={theme.value}
+            type="button"
+            className="pot"
+            data-theme={theme.value}
+            aria-label={theme.name}
+            title={theme.name}
+            aria-pressed={theme.value === picked}
+            onPointerDown={({ nativeEvent, currentTarget }) =>
+              startPouring(nativeEvent, currentTarget, theme, (target, at) => onPour(target, theme.value, at))
+            }
+            onClick={({ currentTarget }) => theme.value !== picked && onPour(part, theme.value, middleOf(currentTarget))}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Credit({ part }: { part: Part }) {
   return (
     <p className="text-xs leading-relaxed text-muted-foreground">
@@ -131,7 +178,7 @@ function Css({ code }: { code: string }) {
     <pre
       tabIndex={0}
       aria-label="CSS of your changes"
-      className="m-0 h-28 overflow-y-auto whitespace-pre-wrap break-words rounded-md max-md:h-auto bg-foreground/[0.05] p-3 font-mono text-xs leading-relaxed text-foreground"
+      className="m-0 h-20 overflow-y-auto whitespace-pre-wrap break-words rounded-md max-md:h-auto bg-foreground/[0.05] p-3 font-mono text-xs leading-relaxed text-foreground"
     >
       <code>
         {!code && <span className="token-comment">{"/* Move a slider, and its CSS appears here */"}</span>}
@@ -216,6 +263,13 @@ export function Panel({ onClose }: { onClose: () => void }) {
 
   useEffect(startArranging, []);
 
+  const pourOn = (target: Part, theme: string | undefined, at: Point) => {
+    flood(at, () => {
+      pour(target, theme);
+      if (target !== part) pick(target, false);
+    });
+  };
+
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       const typing = (event.target as Element).closest?.("input[type=text], textarea");
@@ -283,8 +337,8 @@ export function Panel({ onClose }: { onClose: () => void }) {
 
       <div ref={body} className="editor-body grid auto-rows-max gap-3 pb-3 pl-4 pr-2 max-md:pr-4">
         {part.hint && <p className="text-sm leading-relaxed text-foreground">{part.hint}</p>}
-        <Credit part={part} />
         <div className="grid gap-1.5">
+          <Themes part={part} own={design.themes[part.id]} onPour={pourOn} />
           {controls.map((control) => (
             <StagedSlider
               key={`${part.id}.${control.id}`}
@@ -295,6 +349,7 @@ export function Panel({ onClose }: { onClose: () => void }) {
             />
           ))}
         </div>
+        <Credit part={part} />
       </div>
 
       <footer className="grid gap-3 rounded-none border-0 border-t border-solid border-foreground/10 p-4 pt-3">
@@ -308,6 +363,9 @@ export function Panel({ onClose }: { onClose: () => void }) {
             Reset all
           </Button>
         </div>
+        <p className="text-center text-xs text-muted-foreground">
+          {isSaved() ? "Saved in this browser as you go." : "This browser doesn't let the page save. Your changes end with this page."}
+        </p>
       </footer>
     </aside>
   );

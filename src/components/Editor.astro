@@ -8,11 +8,21 @@
 </script>
 
 <style is:global>
-  #edit-reset {
+  .edit-status {
     display: none;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(var(--foreground), 0.8);
   }
-  .edited #edit-reset {
+  .edited .is-edited,
+  .original .is-original,
+  .cleared:not(.edited) .is-cleared {
     display: block;
+  }
+  .edit-status :is(a, button) {
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+    color: rgb(var(--foreground));
   }
 
   @media screen {
@@ -182,6 +192,66 @@
       right: 0;
     }
 
+    /* A part with a theme of its own. Sections have no background, so they get one, which reaches
+       as far as the line around them does */
+    :is(section, .note)[data-part][data-theme]:not(#about) {
+      background: rgb(var(--color-fill));
+      box-shadow: 0 0 0 12px rgb(var(--color-fill));
+      border-radius: 0.5rem;
+    }
+    .exhibit[data-theme] {
+      background: rgb(var(--color-fill));
+    }
+
+    /* A theme on its way from its pot to the page, and the part it would land on */
+    .editor .pot {
+      touch-action: none;
+    }
+    .paint {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+    .paint i {
+      position: absolute;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 2px solid rgb(var(--color-fill));
+      border-radius: 50% 0 50% 50%;
+      background: rgb(var(--color));
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+      /* The tip of the drop is where it lands */
+      translate: -50% 0;
+      transform-origin: 50% 0;
+      rotate: -45deg;
+    }
+    .paint b {
+      position: absolute;
+      top: 1rem;
+      left: 2.25rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.375rem;
+      background: rgb(var(--color-fill));
+      box-shadow: 0 0 0 1px rgba(var(--foreground), 0.2), 0 6px 18px rgb(0 0 0 / 0.3);
+      color: rgb(var(--foreground));
+      font: 600 0.8125rem/1.4 Inter, sans-serif;
+      white-space: nowrap;
+    }
+    .paint-flipped b {
+      right: 2.25rem;
+      left: auto;
+    }
+    /* Takes the theme off again */
+    .pots .pot.pot-none {
+      border-color: rgba(var(--foreground), 0.5);
+      background: linear-gradient(135deg, transparent 47%, rgba(var(--foreground), 0.7) 47% 53%, transparent 53%);
+    }
+    .editing [data-part].aimed {
+      outline: 3px solid rgb(var(--foreground));
+    }
+
     .editor {
       position: fixed;
       z-index: 40;
@@ -217,6 +287,10 @@
       right: 0.75rem;
       width: 19rem;
     }
+    .editor .pots .pot {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
     .editor[data-side="left"] {
       left: 0.75rem;
     }
@@ -246,6 +320,10 @@
       opacity: 1;
       translate: 0 100%;
     }
+    .paint b {
+      inset: auto auto 1rem 0;
+      translate: calc(var(--aside) - 50%) 0;
+    }
     .editing main {
       padding-bottom: 56dvh;
     }
@@ -257,6 +335,15 @@
   @media screen and (prefers-reduced-motion: no-preference) {
     .editor {
       animation: editor-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rolled {
+      animation: roll 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    @keyframes roll {
+      from {
+        rotate: -360deg;
+        scale: 0.7;
+      }
     }
     @keyframes editor-in {
       from {

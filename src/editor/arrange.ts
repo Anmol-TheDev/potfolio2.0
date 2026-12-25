@@ -1,4 +1,5 @@
-// Dragging things to a new place, with dnd-kit. This is the only file that knows the library.
+// Dragging things to a new place, with dnd-kit. This is the only file that knows the library:
+// a theme that is dropped on the page has no place to take, so pour.ts does that by itself.
 // A list has data-list="part/name". Its items have a data-part or a data-item.
 import {
   Accessibility,
@@ -82,7 +83,6 @@ const landed = (item: HTMLElement) =>
 // ─── Start and stop ──────────────────────────────────────────────────────────
 
 let dragging = false;
-export const isDragging = () => dragging;
 
 /** Makes the lists on this page sortable, and returns what undoes that */
 export function startArranging() {
@@ -188,6 +188,6 @@ export function startArranging() {
         for (const { name } of [...element.attributes])
           if (name === "role" || name === "tabindex" || name.startsWith("aria-")) element.removeAttribute(name);
     }
-    window.arrange(getDesign().order);
+    window.applyDesign(getDesign());
   };
 }

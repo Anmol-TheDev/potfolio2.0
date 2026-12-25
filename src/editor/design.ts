@@ -1,17 +1,28 @@
 // What the visitor changed, and how it gets on the page. A design is only numbers and names,
 // such as { values: { "projects.corners": 24 }, order: { "projects/cards": ["DealAmaze", …] } },
 // so it is easy to store, to undo, and later to share in a link.
+import { currentTheme, setTheme, themes as allThemes } from "@/lib/themes";
 import { parts, wholePage, type Control, type Part } from "./parts";
 
 export interface Design {
   values: Record<string, number>;
   /** For every list that was rearranged: its items from first to last */
   order: Record<string, string[]>;
+  /** For every part with a theme of its own: which one. The page's theme is not in here, because
+   *  it can also be picked without the editor */
+  themes: Record<string, string>;
 }
 
-/** Layout.astro puts both back before the first paint of the next page */
+/**
+ * Where it is kept, together with its CSS. Layout.astro puts both back before the first paint of
+ * the next visit. A visit can be months later, on a site that changed in the meantime: names that
+ * are gone are dropped, and a design with another version is ignored. So raise the version when
+ * an old design would be read wrong.
+ */
 const DESIGN = "design";
-const CSS = "design-css";
+const VERSION = 1;
+
+const nothing: Design = { values: {}, order: {}, themes: {} };
 
 const root = document.documentElement;
 const sheet = document.querySelector<HTMLStyleElement>("#design") ?? document.createElement("style");
@@ -26,15 +37,20 @@ const controls = new Map<string, Control>(
 
 function stored(): Design {
   try {
-    const { values = {}, order = {} }: Partial<Design> = JSON.parse(sessionStorage.getItem(DESIGN) ?? "{}");
+    const saved = JSON.parse(localStorage.getItem(DESIGN) ?? "{}");
+    if (saved.version !== VERSION) return nothing;
+    const { values = {}, order = {}, themes = {} }: Partial<Design> = saved;
     return {
       values: Object.fromEntries(
         Object.entries(values).filter(([key, value]) => controls.has(key) && Number.isFinite(value)),
       ),
       order: Object.fromEntries(Object.entries(order).filter(([, names]) => Array.isArray(names))),
+      themes: Object.fromEntries(
+        Object.entries(themes).filter(([, theme]) => allThemes.some(({ value }) => value === theme)),
+      ),
     };
   } catch {
-    return { values: {}, order: {} };
+    return nothing;
   }
 }
 
@@ -47,20 +63,20 @@ export function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-export const isEdited = ({ values, order }: Design) =>
-  Object.keys(values).length + Object.keys(order).length > 0;
+const keysOf = (from: Design) => [from.values, from.order, from.themes].flatMap(Object.keys);
+export const isEdited = (from: Design) => keysOf(from).length > 0;
 
-/** "projects.corners" and "projects/cards" both belong to projects */
+/** "projects", "projects.corners" and "projects/cards" all belong to projects */
 const belongsTo = (part: Part, key: string) => key.split(/[./]/)[0] === part.id;
 const only = <T>(record: Record<string, T>, keep: (key: string) => boolean): Record<string, T> =>
   Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
 const without = (part: Part, from: Design): Design => ({
   values: only(from.values, (key) => !belongsTo(part, key)),
   order: only(from.order, (key) => !belongsTo(part, key)),
+  themes: only(from.themes, (key) => !belongsTo(part, key)),
 });
 
-export const isPartEdited = (part: Part) =>
-  [...Object.keys(design.values), ...Object.keys(design.order)].some((key) => belongsTo(part, key));
+export const isPartEdited = (part: Part) => keysOf(design).some((key) => belongsTo(part, key));
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 
@@ -86,11 +102,11 @@ export const partCss = (part: Part) => toCss(only(design.values, (key) => belong
 
 // ─── Showing it ──────────────────────────────────────────────────────────────
 
-/** Puts the lists in order. What moves, slides to its new place */
-function arrange(order: Design["order"]) {
+/** Gives the parts their themes and puts the lists in order. What moves, slides to its new place */
+function apply(next: Design) {
   const items = [...document.querySelectorAll<HTMLElement>("[data-list] > *")];
   const before = items.map((item) => item.getBoundingClientRect());
-  if (!window.arrange(order) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.applyDesign(next) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   items.forEach((item, i) => {
     const { left, top } = item.getBoundingClientRect();
     const [x, y] = [before[i].left - left, before[i].top - top];
@@ -108,29 +124,46 @@ function paint() {
   return css;
 }
 
-function render() {
-  const css = paint();
-  arrange(design.order);
-  root.classList.toggle("edited", isEdited(design));
+let saved = true;
+/** False when the browser doesn't let the page store anything */
+export const isSaved = () => saved;
+
+function save(css: string) {
   try {
-    sessionStorage.setItem(DESIGN, JSON.stringify(design));
-    sessionStorage.setItem(CSS, css);
+    if (isEdited(design)) localStorage.setItem(DESIGN, JSON.stringify({ version: VERSION, ...design, css }));
+    else localStorage.removeItem(DESIGN);
+    saved = true;
   } catch {
-    // Without storage the changes last until the next page
+    saved = false;
   }
+}
+
+function render(store = true) {
+  apply(design);
+  const css = paint();
+  if (store) save(css);
+  window.savedDesign = design;
+  root.classList.toggle("edited", isEdited(design));
+  root.classList.remove("cleared");
   listeners.forEach((listener) => listener());
 }
 
 /** Shows the page as it was, for as long as it is on */
 export function compare(on: boolean) {
   sheet.disabled = on;
-  arrange(on ? {} : design.order);
+  apply(on ? nothing : design);
 }
 
 // ─── Changing it ─────────────────────────────────────────────────────────────
 
-const past: Design[] = [];
-const future: Design[] = [];
+/** The page's theme is only there when the step changed it */
+interface Moment {
+  design: Design;
+  theme?: string;
+}
+const past: Moment[] = [];
+const future: Moment[] = [];
+const now = (withTheme: boolean): Moment => ({ design, theme: withTheme ? currentTheme() : undefined });
 export const canUndo = () => past.length > 0;
 export const canRedo = () => future.length > 0;
 
@@ -141,19 +174,32 @@ document.addEventListener("pointerdown", () => ((pointerDown = true), (last = { 
 document.addEventListener("pointerup", () => (pointerDown = false), true);
 document.addEventListener("pointercancel", () => (pointerDown = false), true);
 
-function commit(next: Design, key = "") {
+function commit(next: Design, { key = "", theme }: { key?: string; theme?: string } = {}) {
   const same = key !== "" && key === last.key && (pointerDown || performance.now() - last.time < 800);
-  if (!same) past.push(design);
+  if (!same) past.push(now(theme !== undefined));
   last = { key, time: performance.now() };
   future.length = 0;
+  if (theme) setTheme(theme);
   design = next;
   render();
 }
 
 export function change(part: Part, control: Control, value: number) {
   const key = `${part.id}.${control.id}`;
-  commit({ ...design, values: { ...design.values, [key]: value } }, key);
+  commit({ ...design, values: { ...design.values, [key]: value } }, { key });
 }
+
+/** Gives a part a theme of its own, or takes it off again. The whole page always has one */
+export function pour(part: Part, theme?: string) {
+  if (part === wholePage) return theme && commit(design, { theme });
+  const themes = { ...design.themes };
+  if (theme) themes[part.id] = theme;
+  else delete themes[part.id];
+  commit({ ...design, themes });
+}
+
+/** Takes over a whole design, such as one from surprise.ts */
+export const replace = (next: Design, theme: string) => commit(next, { theme });
 
 /** Saves the order of a list after a drag. Back in the first order is the same as not moved */
 export function reorder(list: string, names: string[], original: string[]) {
@@ -163,14 +209,15 @@ export function reorder(list: string, names: string[], original: string[]) {
 }
 
 /** Clears one part, or everything */
-export const reset = (part?: Part) => commit(part ? without(part, design) : { values: {}, order: {} });
+export const reset = (part?: Part) => commit(part ? without(part, design) : nothing);
 
-function step(from: Design[], to: Design[]) {
+function step(from: Moment[], to: Moment[]) {
   const next = from.pop();
   if (!next) return;
-  to.push(design);
+  to.push(now(next.theme !== undefined));
   last = { key: "", time: 0 };
-  design = next;
+  if (next.theme) setTheme(next.theme);
+  design = next.design;
   render();
 }
 export const undo = () => step(past, future);
@@ -206,4 +253,12 @@ export const partsHere = () => parts.filter((part) => part === wholePage || elem
 // changes the theme too, and has its own order
 new MutationObserver(paint).observe(root, { attributeFilter: ["class"] });
 new MutationObserver(paint).observe(document.body, { attributeFilter: ["data-theme"] });
+// Another tab changed it. Both write the whole design, so this one has to know. It doesn't save
+// it again, or the two tabs could go on answering each other
+addEventListener("storage", ({ key }) => {
+  if (key !== DESIGN) return;
+  past.push(now(false));
+  design = stored();
+  render(false);
+});
 render();

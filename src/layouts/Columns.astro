@@ -48,7 +48,20 @@ const tabs = [
           </button>
         </div>
         <ThemePots />
-        <button id="edit-reset" type="button" data-ccursor class="text-sm text-muted-foreground underline">Reset</button>
+        {/* One of these shows when the visitor has a design, see Editor.astro */}
+        <p class="edit-status is-edited">
+          This is your version.
+          <a href="?original" rel="nofollow" data-ccursor>See the original</a> or
+          <button id="edit-reset" type="button" data-ccursor>start over</button>.
+        </p>
+        <p class="edit-status is-original">
+          This is the original.
+          <a href={path ?? "/"} data-ccursor>Back to your version</a>
+        </p>
+        <p class="edit-status is-cleared">
+          Back to the original.
+          <button id="edit-undo" type="button" data-ccursor>Undo</button>
+        </p>
       </div>
       <About className="col-span-3" />
     </div>
