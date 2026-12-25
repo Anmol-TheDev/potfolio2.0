@@ -2,7 +2,10 @@
 // It only warns: a strange page can be exactly what someone wants.
 import { rgba } from "./rgba";
 import { withoutChanges } from "./design";
+import { parts } from "./parts";
 import { nameOf, textNodesOf } from "./pick";
+
+const called = (part: HTMLElement) => parts.find(({ id }) => id === part.dataset.part)?.name ?? "";
 
 const light = (colour: number[]) => {
   const [r, g, b] = colour.map((value) => ((value /= 255), value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
@@ -33,7 +36,7 @@ function faintTexts() {
       const back = behind(element);
       if (!back) continue;
       const [a, b] = [light(over(rgba(getComputedStyle(element).color), back)), light(back)].sort((x, y) => y - x);
-      if ((a + 0.05) / (b + 0.05) < LOWEST) faint.set(element, `${nameOf(element)} in ${part.dataset.name ?? part.dataset.part}`);
+      if ((a + 0.05) / (b + 0.05) < LOWEST) faint.set(element, `${nameOf(element)} in ${called(part)}`);
     }
   return faint;
 }
@@ -43,7 +46,7 @@ export function checkup(): string[] {
   const found: string[] = [];
   if (document.body.scrollWidth > innerWidth + 1) found.push("Something is wider than the screen, so the page scrolls sideways.");
   for (const part of document.querySelectorAll<HTMLElement>("[data-part]")) {
-    const name = part.dataset.name ?? part.dataset.part!;
+    const name = called(part);
     const { display, visibility } = getComputedStyle(part);
     // Hidden with the button is on purpose
     if (display !== "none" && !part.closest("[hidden]") && (visibility === "hidden" || part.offsetHeight < 6)) found.push(`${name} can't be seen any more.`);

@@ -65,5 +65,5 @@ function originalText(element: HTMLElement, index: number) {
 /** The element whose text a double click means */
 export const typeableAt = (target: Element) => {
   const element = pickable(target);
-  return element && canType(element) ? element : undefined;
+  return canType(element) ? element : undefined;
 };

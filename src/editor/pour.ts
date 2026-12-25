@@ -1,4 +1,4 @@
-// Dragging a theme from the panel onto the page, like paint. It lands on the part under the
+// Dragging a theme from the editor onto the page, like paint. It lands on the part under the
 // pointer, or on the whole page when there is none.
 import type { Theme } from "@/lib/themes";
 import type { Point } from "@/lib/flood";
@@ -48,7 +48,7 @@ export function startPouring(down: PointerEvent, pot: HTMLElement, theme: Theme,
     paint.dataset.theme = theme.value;
     paint.setAttribute("aria-hidden", "true");
     paint.innerHTML = "<i></i><b></b>";
-    // The panel hides, and lets the pointer through
+    // The editor hides, and lets the pointer through
     document.body.classList.add("dragging");
     document.body.append(paint);
     const scroll = () => {

@@ -17,7 +17,7 @@ function paint(source: string, wrong: Set<number>): ReactNode[] {
   });
 }
 
-export function CssTab({ address, name, source, onChange, children }: { address: string; name: string; source: string; onChange: (source: string) => void; children: ReactNode }) {
+export function CssBox({ address, name, source, onChange }: { address: string; name: string; source: string; onChange: (source: string) => void }) {
   const { problems } = compile(address, source);
   // Nobody wants to hear about a line they are still typing
   const [shown, setShown] = useState(problems);
@@ -28,13 +28,10 @@ export function CssTab({ address, name, source, onChange, children }: { address:
   const field = useRef<HTMLTextAreaElement>(null);
 
   if (!canScope)
-    return <p className="text-sm leading-relaxed text-foreground">This browser is too old to keep your CSS away from the rest of the page. The controls in the other tab all work.</p>;
+    return <p className="p-2 text-sm leading-relaxed text-foreground">This browser is too old to keep your CSS away from the rest of the page. Everything else works.</p>;
 
   return (
-    <div className="grid gap-3">
-      <p className="text-sm leading-relaxed text-foreground">
-        Your CSS for <b>{name}</b>. A line on its own changes {name}, a selector changes what's inside.
-      </p>
+    <>
       <div className="css-field" onClick={() => field.current?.focus()}>
         <pre aria-hidden="true">{paint(source, new Set(shown.map(({ line }) => line)))}</pre>
         <textarea
@@ -46,11 +43,11 @@ export function CssTab({ address, name, source, onChange, children }: { address:
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"
-          placeholder={"letter-spacing: 1px;\n\na:hover {\n  color: tomato;\n}"}
+          placeholder={[`/* ${name} */`, "letter-spacing: 1px;", "", "/* a link inside it */", "a:hover {", "  color: tomato;", "}"].join("\n")}
           onChange={(event) => onChange(event.target.value)}
         />
       </div>
-      <ul id="css-problems" className="grid gap-1 text-xs leading-relaxed text-foreground">
+      <ul id="css-problems" className="grid gap-1 px-1 text-xs leading-relaxed text-foreground empty:hidden">
         {shown.slice(0, 4).map(({ line, message }) => (
           <li key={`${line}${message}`}>
             <b>Line {line}:</b> {message}
@@ -59,7 +56,6 @@ export function CssTab({ address, name, source, onChange, children }: { address:
         {shown.length > 4 && <li>And {shown.length - 4} more.</li>}
         {!shown.length && source.trim() && <li>Every line works.</li>}
       </ul>
-      {children}
-    </div>
+    </>
   );
 }

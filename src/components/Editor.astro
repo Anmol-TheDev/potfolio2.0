@@ -19,6 +19,10 @@
   .cleared:not(.edited) .is-cleared {
     display: block;
   }
+  /* The editor has its own buttons for this, and nothing should move when the first change is made */
+  .editing .edit-status {
+    display: none;
+  }
   .edit-status :is(a, button) {
     text-decoration: underline dotted;
     text-underline-offset: 4px;
@@ -27,53 +31,52 @@
 
   @media screen {
     .editing [data-part] {
-      --mark: var(--primary);
       position: relative;
-      outline: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);
-      outline-offset: 2px;
     }
-    /* These have no edge of their own, so the line gets some distance to the text */
-    .editing :is(section, .note)[data-part]:not(#about) {
-      outline-offset: 12px;
+    /* Only there while developing, in the place of the dock */
+    .editing astro-dev-toolbar {
+      display: none;
     }
-    .editing [data-part].picked {
-      outline: 2px solid var(--mark);
+    .editing main {
+      user-select: none;
+      -webkit-touch-callout: none;
+      /* The last things on the page can scroll out from under the dock */
+      padding-bottom: 9rem;
     }
-    .editing [data-part]::before {
-      content: attr(data-name);
-      position: absolute;
-      z-index: 20;
-      top: 0;
-      right: 0;
-      padding: 0.2rem 0.6rem;
-      border-radius: 0 0 0 0.5rem;
-      background: var(--mark);
-      color: rgb(var(--color-fill));
-      font: 500 0.75rem/1.5 "JetBrains Mono", monospace;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-    .editing :is(section, .note)[data-part]:not(#about)::before {
-      top: -12px;
-      right: -12px;
-    }
-    .editing [data-part].picked::before {
-      opacity: 1;
-    }
-    @media (hover: hover) {
-      .editing [data-part]:hover {
-        outline-color: var(--mark);
-      }
-      .editing [data-part]:hover::before {
-        opacity: 1;
-      }
+    /* Nothing inside the page can get in front of the editor, or of the menu */
+    :is(.editing, .edited) main {
+      isolation: isolate;
     }
 
-    /* What can be moved has a grip instead of a label */
-    .editing [data-part]:has(> .grip)::before {
-      content: none;
+    /* The dots of the portrait lie over the whole card, and would catch every click */
+    .editing .dots {
+      pointer-events: none;
     }
+    .editing #about .above-dots {
+      pointer-events: auto;
+    }
+    /* Cards rise when they are pointed at, which would make them twitch in the hand */
+    .editing [data-kind="cards"] > :hover {
+      transform: none;
+    }
+
+    /* What a click would pick */
+    .editing .hovered {
+      outline: 1.5px solid color-mix(in srgb, var(--primary) 75%, transparent);
+      outline-offset: 3px;
+    }
+    .editing .alike {
+      outline: 1.5px dashed var(--primary);
+      outline-offset: 3px;
+    }
+    .editing :is(section, .note)[data-part].hovered:not(#about) {
+      outline-offset: 12px;
+    }
+    .holdable {
+      touch-action: none;
+    }
+
+    /* The dots sort. They only show on what is pointed at or picked */
     .grip {
       position: absolute;
       z-index: 20;
@@ -83,33 +86,52 @@
       color: rgb(var(--color-text-muted));
       touch-action: none;
       user-select: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
     }
-    /* On cards: small, in the middle of the top edge */
+    :is(:hover, .picked) > .grip,
+    .grip:focus-visible {
+      opacity: 1;
+    }
+    .moving .grip {
+      opacity: 0;
+    }
+    /* On cards: in the middle of the top edge */
     .grip:not(.grip-tab) {
       top: 0;
       left: 50%;
       padding: 0.35rem 1rem 0.5rem;
       translate: -50% 0;
-      opacity: 0.55;
-      transition: opacity 0.15s ease;
     }
-    :hover > .grip,
-    .grip:focus-visible {
-      opacity: 1;
+    /* On chips: a small tag above them */
+    [data-kind="chips"] .grip {
+      top: 0;
+      padding: 0.2rem 0.4rem;
+      translate: -50% -75%;
+      border-radius: 0.375rem;
+      background: rgb(var(--color-fill));
+      box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent);
+    }
+    [data-kind="chips"] .grip svg {
+      width: 14px;
+      height: 8px;
     }
     /* On sections: a tab with their name */
     .grip-tab {
       top: 0;
       right: 0;
       padding: 0.3rem 0.75rem;
-      border-radius: 0 0 0 0.5rem;
-      background: var(--mark);
+      border-radius: 0.375rem;
+      background: rgb(var(--color-text-muted));
       color: rgb(var(--color-fill));
       font: 500 0.75rem/1.5 "JetBrains Mono", monospace;
     }
-    section > .grip-tab {
-      top: -12px;
-      right: -12px;
+    /* The frame around it says the name already */
+    .picked > .grip-tab {
+      gap: 0;
+      font-size: 0;
+      line-height: 0;
+      padding-block: 0.55rem;
     }
     /* These have a title on the left and buttons on the right */
     .exhibit > .grip-tab {
@@ -118,20 +140,25 @@
       border-radius: 0 0 0.5rem 0.5rem;
       translate: 50% 0;
     }
-
-    .editing [data-kind="cards"] > *,
-    .editing [data-kind="chips"] > * {
-      user-select: none;
-      -webkit-touch-callout: none;
+    /* Without a pointer that hovers, a section could only be found by accident */
+    @media (hover: none) {
+      .grip-tab {
+        opacity: 0.8;
+      }
     }
 
-    /* The panel makes room while something is dragged */
-    .editor {
-      transition: opacity 0.2s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    /* The editor makes room while something is dragged */
+    .editor > * {
+      transition: opacity 0.2s ease;
     }
-    .dragging .editor {
+    .dragging .editor > * {
       opacity: 0;
       pointer-events: none;
+    }
+    /* While something is moved, the pointer doesn't reach the page. Everything below it would light
+       up and go out again, which takes time that the movement needs */
+    .moving .editor {
+      pointer-events: auto;
     }
 
     /* In the hand */
@@ -174,11 +201,6 @@
     .folded.grid {
       row-gap: 0;
     }
-    .folded > section > .grip-tab {
-      top: 0;
-      right: 0;
-    }
-
     /* A part with a theme of its own. Sections have no background, so they get one, which reaches
        as far as the line around them does */
     :is(section, .note)[data-part][data-theme]:not(#about) {
@@ -192,6 +214,8 @@
 
     /* A theme on its way from its pot to the page, and the part it would land on */
     .editor .pot {
+      width: 1.625rem;
+      height: 1.625rem;
       touch-action: none;
     }
     .paint {
@@ -230,19 +254,6 @@
       right: 2.25rem;
       left: auto;
     }
-    /* Nothing inside the page can get in front of the panel */
-    .editing main {
-      isolation: isolate;
-    }
-    /* Inside the picked part: what a click would pick, and what is picked */
-    .editing .hovered:not([data-part]) {
-      outline: 1px dashed rgb(var(--foreground));
-      outline-offset: 2px;
-    }
-    .editing .picked:not([data-part]) {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
     [data-typing] {
       outline: none;
       background: rgba(var(--foreground), 0.12);
@@ -262,32 +273,15 @@
       box-shadow: 0 0 0 1px rgba(var(--foreground), 0.35);
     }
     .swatch[aria-pressed="true"],
-    .swatch[data-on],
-    .swatch:focus-within {
+    .swatch:focus-visible {
       outline: 2px solid rgb(var(--foreground));
       outline-offset: 2px;
     }
-    .swatch-any {
-      background: radial-gradient(circle, var(--any) 0 42%, transparent 44%), conic-gradient(#f43f5e, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e);
-    }
-    .swatch-any input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-    }
-    .element-group > summary {
-      padding: 0.5rem 0;
-      font-size: 0.8125rem;
-      font-weight: 600;
-    }
-
     /* The field is transparent, and lies on top of the same text in colour */
     .css-field {
       position: relative;
       min-height: 11rem;
-      max-height: 40dvh;
+      max-height: 22rem;
       overflow: auto;
       border-radius: 0.375rem;
       background: rgba(var(--foreground), 0.06);
@@ -340,89 +334,386 @@
       outline: 3px solid rgb(var(--foreground));
     }
 
+    /* ── The editor. Its boxes are placed in pixels, what is in them is made of rems ── */
     .editor {
       position: fixed;
       z-index: 40;
-      right: 1rem;
-      bottom: 1rem;
-      display: flex;
-      flex-direction: column;
-      width: 21.5rem;
-      max-height: calc((100dvh - 32px) / var(--zoom));
-      border-radius: 0.875rem;
-      background: rgb(var(--color-fill));
-      box-shadow: 0 0 0 1px rgba(var(--foreground), 0.16), 0 18px 50px rgb(0 0 0 / 0.35);
+      inset: 0;
+      pointer-events: none;
     }
-    .editor:focus {
+    .editor > *,
+    .editor :is(.tray, .tools, .notice, button) {
+      pointer-events: auto;
+    }
+    .editor > .frame {
+      pointer-events: none;
+    }
+    .tools,
+    .tray,
+    .notice {
+      border-radius: 14px;
+      background: rgb(var(--color-fill));
+      box-shadow: 0 0 0 1px color-mix(in srgb, rgb(var(--foreground)) 24%, transparent), 0 14px 40px rgb(0 0 0 / 0.4);
+    }
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 0.125rem;
+      width: max-content;
+      padding: 0.3rem;
+    }
+    .tools hr {
+      width: 1px;
+      height: 1.375rem;
+      margin: 0 0.25rem;
+      border: 0;
+      background: color-mix(in srgb, rgb(var(--foreground)) 22%, transparent);
+    }
+    .tool {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2.625rem;
+      height: 2.625rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.625rem;
+      background: none;
+      color: rgb(var(--foreground));
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .tool:is([aria-expanded="true"], [aria-pressed="true"]) {
+      background: color-mix(in srgb, rgb(var(--foreground)) 18%, transparent);
+    }
+    .tool:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .tool:focus-visible {
+      outline-offset: -2px;
+    }
+    @media (hover: hover) {
+      .tool:hover {
+        background: color-mix(in srgb, rgb(var(--foreground)) 11%, transparent);
+      }
+      /* The name of the button */
+      .tool:hover::after {
+        content: attr(aria-label);
+        position: absolute;
+        z-index: 2;
+        bottom: calc(100% + 0.6rem);
+        padding: 0.25rem 0.6rem;
+        border-radius: 0.375rem;
+        background: rgb(var(--foreground));
+        color: rgb(var(--color-fill));
+        font: 500 0.75rem/1.5 Inter, sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .tool[aria-expanded="true"]::after {
+        content: none;
+      }
+    }
+    .paint-dot {
+      width: 1.375rem;
+      height: 1.375rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgb(var(--color)) 50%, rgb(var(--color-fill)) 50%);
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 65%, transparent);
+    }
+
+    .dock {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      translate: -50% 0;
       outline: none;
     }
-    .editor[data-side="left"] {
-      right: auto;
-      left: 1rem;
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: min(30rem, calc(100vw - 16px));
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
     }
-    /* Nothing in the panel may move while a slider is being dragged, so there is always room
-       for the scrollbar, and the CSS box has a fixed height */
-    .editor-body {
-      overflow-y: auto;
-      scrollbar-gutter: stable;
-      overscroll-behavior: contain;
+    .notice button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 4px;
     }
-  }
-
-  /* The left column is narrower on tablets, and the panel has to fit over it */
-  @media screen and (min-width: 768px) and (max-width: 1023.98px) {
-    .editor {
-      right: 0.75rem;
-      width: 19rem;
-    }
-    .editor .pots .pot {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-    .editor[data-side="left"] {
-      left: 0.75rem;
-    }
-  }
-
-  /* On phones the panel takes the lower half, and the page can scroll out from under it */
-  @media screen and (max-width: 767.98px) {
-    .editor,
-    .editor[data-side="left"] {
-      inset: auto 0 0;
-      width: auto;
-      max-height: calc(52dvh / var(--zoom));
-      border-radius: 0.875rem 0.875rem 0 0;
+    .tray {
+      box-sizing: border-box;
+      width: 296px;
+      max-width: calc(100vw - 16px);
+      max-height: min(var(--room, 60dvh), 30rem);
+      padding: 6px;
       overflow-y: auto;
       overscroll-behavior: contain;
+      scrollbar-width: thin;
     }
-    .editor > header {
-      position: sticky;
-      z-index: 20;
+    .tray-wide {
+      width: 352px;
+    }
+    .dock .tray {
+      max-height: calc(100dvh - 110px);
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.875rem;
+      border-radius: 0.375rem;
+      background: color-mix(in srgb, rgb(var(--foreground)) 5%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--foreground)) 10%, transparent);
+      color: rgb(var(--color-text-muted));
+      font-size: 0.8125rem;
+    }
+    /* Only shows when someone gets here with the keyboard */
+    .part-list {
+      height: 2.625rem;
+      margin-right: 0.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.625rem;
+      background: color-mix(in srgb, rgb(var(--foreground)) 11%, rgb(var(--color-fill)));
+      color: rgb(var(--foreground));
+      font-size: 0.8125rem;
+    }
+    .part-list:not(:focus) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .bar {
+      position: absolute;
       top: 0;
+      left: 0;
+    }
+    .bar[hidden],
+    .frame[hidden] {
+      display: none;
+    }
+    .bar .tray {
+      position: absolute;
+      top: calc(100% + 8px);
+      /* In the middle of the bar, but never outside of the window */
+      left: calc(clamp(8px, var(--middle) - 148px, 100vw - 304px) - var(--middle) + 50%);
+    }
+    .bar .tray-wide {
+      left: calc(clamp(8px, var(--middle) - 176px, 100vw - 360px) - var(--middle) + 50%);
+    }
+    .bar[data-up="true"] .tray {
+      top: auto;
+      bottom: calc(100% + 8px);
+    }
+
+    .bar[data-beside="right"] .tray {
+      left: var(--aside);
+    }
+    .bar[data-beside="left"] .tray {
+      left: auto;
+      right: var(--aside);
+    }
+    .bar[data-beside]:not([data-beside=""]) .tray {
+      top: 0;
+      bottom: auto;
+    }
+    .bar[data-up="true"][data-beside]:not([data-beside=""]) .tray {
+      top: auto;
+      bottom: 0;
+    }
+
+    .frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      border: 1.5px solid var(--primary);
+      border-radius: 0;
+    }
+    .handle {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--primary);
+      border-radius: 3px;
       background: rgb(var(--color-fill));
+      translate: -50% -50%;
+      pointer-events: auto;
+      touch-action: none;
     }
-    .editor-body {
-      overflow: visible;
+    /* Easier to hit than it looks */
+    .handle::before {
+      content: "";
+      position: absolute;
+      inset: -9px;
     }
-    .dragging .editor {
+    .handle-nw {
+      top: 0;
+      left: 0;
+    }
+    .handle-ne {
+      top: 0;
+      left: 100%;
+    }
+    .handle-sw {
+      top: 100%;
+      left: 0;
+    }
+    .handle-se {
+      top: 100%;
+      left: 100%;
+    }
+    .handle-w,
+    .handle-e {
+      top: 50%;
+      width: 7px;
+      height: 18px;
+    }
+    .handle-w {
+      left: 0;
+    }
+    .handle-e {
+      left: 100%;
+    }
+    .handle-turn {
+      top: -26px;
+      left: 50%;
+      border-radius: 50%;
+    }
+    .has-custom-cursor .editor :is(.handle-nw, .handle-se) {
+      cursor: nwse-resize !important;
+    }
+    .has-custom-cursor .editor :is(.handle-ne, .handle-sw) {
+      cursor: nesw-resize !important;
+    }
+    .has-custom-cursor .editor :is(.handle-w, .handle-e) {
+      cursor: ew-resize !important;
+    }
+    .has-custom-cursor .editor .handle-turn {
+      cursor: grab !important;
+    }
+    /* On something small the handles would cover it */
+    .frame[data-small="true"] :is(.handle-w, .handle-e, .handle-nw, .handle-ne, .handle-sw) {
+      display: none;
+    }
+    .frame-name {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: -1.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--primary);
+      color: rgb(var(--color-fill));
+      font: 600 11px/1.5 Inter, sans-serif;
+      white-space: nowrap;
+    }
+    .frame-name:disabled {
+      pointer-events: none;
+    }
+    .frame[data-small="true"] .handle-turn {
+      left: calc(100% + 18px);
+      top: 50%;
+    }
+    .moving .frame :is(.frame-name, .handle) {
+      opacity: 0;
+    }
+    .guide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      background: var(--primary);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      will-change: translate, opacity;
+    }
+    .guide[data-on="true"] {
       opacity: 1;
-      translate: 0 100%;
+    }
+  }
+
+  /* On phones the bar lies on the dock, so everything is within reach of a thumb */
+  @media screen and (max-width: 767.98px) {
+    .editing main {
+      padding-bottom: 45dvh;
+    }
+    .editing .picked {
+      scroll-margin-block: 72px 150px;
+    }
+    .editing body > button.footer-button {
+      display: none;
+    }
+    .dock {
+      bottom: 8px;
+    }
+    .bar {
+      top: auto;
+      left: 50%;
+      bottom: calc(8px + 3.225rem + 8px);
+      translate: -50% 0 !important;
+    }
+    .bar[data-up][data-beside] .tray:is(*, #editor *) {
+      top: auto;
+      right: auto;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      translate: -50% 0;
+      width: calc(100vw - 16px);
+      max-height: 42dvh;
+    }
+    .dock .tray {
+      width: calc(100vw - 16px);
+      max-height: 60dvh;
+    }
+    /* The bar would lie on what the dock opens */
+    .editor:has(.dock .tray) .bar,
+    .editor:has(.bar) .notice:not([role="status"]) {
+      display: none;
+    }
+    .editor:has(.bar:not([hidden])) .notice {
+      margin-bottom: 3.75rem;
     }
     .paint b {
       inset: auto auto 1rem 0;
       translate: calc(var(--aside) - 50%) 0;
     }
-    .editing main {
-      padding-bottom: 56dvh;
-    }
-    .editing body > button.footer-button {
-      display: none;
-    }
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
-    .editor {
+    .dock {
       animation: editor-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :is(.tray, .notice, .bar .tools) {
+      animation: tray-in 0.16s ease-out;
+    }
+    @keyframes tray-in {
+      from {
+        opacity: 0;
+        scale: 0.97;
+      }
     }
     .rolled {
       animation: roll 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);

@@ -16,7 +16,7 @@ import { getDesign, reorder, subscribe } from "./design";
 import { addressOf } from "./pick";
 import { parts } from "./parts";
 
-const { Delay, Distance } = PointerActivationConstraints;
+const { Distance } = PointerActivationConstraints;
 
 const nameOf = (item: HTMLElement) =>
   item.dataset.item ?? parts.find(({ id }) => id === item.dataset.part)?.name ?? "";
@@ -31,13 +31,14 @@ const itemsOf = (list: HTMLElement) =>
 
 const DOTS = `<svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="14" cy="8" r="1.5"/></g></svg>`;
 
-/** Large items get a tab with their name, cards a small grip, and chips are their own grip */
+/** Dragging the dots sorts, dragging anything else moves it freely. Large items have a tab with
+ *  their name around the dots */
 function addGrip(item: HTMLElement, kind: string) {
-  if (kind === "chips") return item;
   const grip = document.createElement("button");
   grip.type = "button";
   grip.className = kind === "sections" ? "grip grip-tab" : "grip";
-  grip.setAttribute("aria-label", `Move ${nameOf(item)}`);
+  grip.setAttribute("aria-label", `Sort ${nameOf(item)}`);
+  grip.title = "Drag to sort";
   grip.innerHTML = DOTS;
   if (kind === "sections") grip.append(nameOf(item));
   item.append(grip);
@@ -54,6 +55,7 @@ function addGrip(item: HTMLElement, kind: string) {
 function fold(list: HTMLElement, item: HTMLElement, pointer?: number) {
   const { top } = item.getBoundingClientRect();
   list.classList.add("folded");
+  document.body.classList.add("sorting");
   const now = item.getBoundingClientRect();
   const wanted = pointer === undefined ? top : Math.max(top, pointer - now.height / 2);
   list.style.top = `${wanted - now.top}px`;
@@ -66,6 +68,7 @@ function unfold(list: HTMLElement, item: HTMLElement) {
   if (!list.classList.contains("folded")) return;
   const { top } = item.getBoundingClientRect();
   list.classList.remove("folded");
+  document.body.classList.remove("sorting");
   list.style.top = "";
   scrollBy({ top: item.getBoundingClientRect().top - top, behavior: "instant" });
 }
@@ -112,15 +115,8 @@ export function startArranging() {
     ],
     sensors: [
       PointerSensor.configure({
-        // A card can be dragged anywhere, a section only by its tab
-        activatorElements: (source) => [
-          source.element?.closest<HTMLElement>("[data-list]")?.dataset.kind === "sections" ? source.handle : source.element,
-        ],
-        // On touch screens a short press picks up a card, so the page can still be scrolled
-        activationConstraints: ({ pointerType, target }) =>
-          pointerType === "touch" && !(target as Element).closest(".grip")
-            ? [new Delay({ value: 220, tolerance: 6 })]
-            : [new Distance({ value: 5 })],
+        activatorElements: (source) => [source.handle],
+        activationConstraints: () => [new Distance({ value: 5 })],
         // Links don't open while editing, so they can be dragged by too
         preventActivation: () => false,
       }),
@@ -182,13 +178,7 @@ export function startArranging() {
     unsubscribe();
     groups.forEach((sortables) => sortables.forEach((sortable) => sortable.destroy()));
     manager.destroy();
-    for (const element of added) {
-      if (element.classList.contains("grip")) element.remove();
-      // The library leaves these behind
-      else
-        for (const { name } of [...element.attributes])
-          if (name === "role" || name === "tabindex" || name.startsWith("aria-")) element.removeAttribute(name);
-    }
+    for (const grip of added) grip.remove();
     window.applyDesign(getDesign());
   };
 }

@@ -1,4 +1,4 @@
-// Everything that can be edited. An element with data-part="projects" in the
+// Everything that has controls of its own. An element with data-part="projects" in the
 // page belongs to the entry "projects" here. To make something new editable, add both.
 import type { SliderConfig } from "@/components/lab/StagedSlider";
 import { accent, hueOf, themeColour } from "./colour";
@@ -12,13 +12,13 @@ export interface Control extends Omit<SliderConfig, "defaultVal"> {
   read: (style: CSSStyleDeclaration) => number;
   /** Only makes sense next to the left column, so phones don't get it */
   wide?: boolean;
+  /** Turns the whole part. Every element can be turned already, so this one is only for "Surprise me" */
+  whole?: boolean;
 }
 
 export interface Part {
   id: string;
   name: string;
-  /** What else someone can do with it, besides the sliders */
-  hint?: string;
   controls: Control[];
 }
 
@@ -60,10 +60,11 @@ const fill = (selector: string): Control => ({
   read: ({ backgroundColor }) => Math.round(Number(backgroundColor.match(/^rgba.*, ([\d.]+)\)$/)?.[1] ?? 1) * 100),
 });
 
-const tilt = (selector: string, max: number): Control => ({
+const tilt = (selector: string, max: number, whole = true): Control => ({
   id: "tilt",
   label: "Tilt",
   selector,
+  whole,
   min: -max,
   max,
   stages: 13,
@@ -89,7 +90,6 @@ const cards = "#projects article";
 export const wholePage: Part = {
   id: "page",
   name: "Whole page",
-  hint: "This is the real page. Drag a colour onto any part of it, or click a part to change it. Click again to pick anything inside it, and double-click text to type.",
   controls: [
     {
       id: "accent",
@@ -166,7 +166,6 @@ export const parts: Part[] = [
   {
     id: "projects",
     name: "Projects",
-    hint: "Drag a card to move it.",
     controls: [
       {
         id: "columns",
@@ -184,7 +183,7 @@ export const parts: Part[] = [
       px("Space between cards", "#projects > div", "gap", [0, 48, 13]),
       px("Padding", cards, "padding", [8, 48, 11]),
       fill(cards),
-      tilt(cards, 6),
+      tilt(cards, 6, false),
       {
         id: "lift",
         label: "Lift on hover",
@@ -203,7 +202,6 @@ export const parts: Part[] = [
   {
     id: "skills",
     name: "Skills",
-    hint: "Drag a skill to move it within its row.",
     controls: [
       heading("skills"),
       corners("#skills li", 24),
