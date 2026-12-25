@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Button, CopyButton } from "@/components/lab/controls";
 import { StagedSlider } from "@/components/lab/StagedSlider";
 import { change, elementOf, getDesign, originals, partCss, partsHere, reset, subscribe } from "./design";
@@ -7,7 +7,7 @@ import { parts, wholePage, type Part } from "./parts";
 const makers = { me: "Built by me", others: "Borrowed" };
 
 /** All three buttons on one line */
-const small = "flex-1 !h-10 !px-2 !text-[13px] disabled:pointer-events-none disabled:opacity-45";
+const small = "flex-1 !h-10 !px-2 !text-[0.8125rem] disabled:pointer-events-none disabled:opacity-45";
 
 const isPhone = () => matchMedia("(max-width: 767.98px)").matches;
 
@@ -103,6 +103,8 @@ export function Panel({ onClose }: { onClose: () => void }) {
   const controls = part.controls.filter((control) => !control.wide || !isPhone());
   const css = partCss(part);
   const edited = Object.keys(design).length > 0;
+  // "Size of everything" changes the rem. The panel is made of rems, and this keeps its size
+  const zoom = 16 / (design["page.size-of-everything"] ?? 16);
 
   const pick = (next: Part, scroll: boolean) => {
     setPart(next);
@@ -172,8 +174,7 @@ export function Panel({ onClose }: { onClose: () => void }) {
       aria-label="Edit this site"
       data-side={side}
       className="editor font-sans text-foreground"
-      // The panel keeps its size when "Size of everything" changes
-      style={{ zoom: 16 / (design["page.size-of-everything"] ?? 16) }}
+      style={{ zoom, "--zoom": zoom } as CSSProperties}
     >
       <header className="flex items-center gap-3 p-3 pl-4">
         <label className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold">

@@ -85,13 +85,13 @@
     .editor {
       position: fixed;
       z-index: 40;
-      right: 16px;
-      bottom: 16px;
+      right: 1rem;
+      bottom: 1rem;
       display: flex;
       flex-direction: column;
-      width: 344px;
-      max-height: calc(100dvh - 32px);
-      border-radius: 14px;
+      width: 21.5rem;
+      max-height: calc((100dvh - 32px) / var(--zoom));
+      border-radius: 0.875rem;
       background: rgb(var(--color-fill));
       box-shadow: 0 0 0 1px rgba(var(--foreground), 0.16), 0 18px 50px rgb(0 0 0 / 0.35);
     }
@@ -100,7 +100,7 @@
     }
     .editor[data-side="left"] {
       right: auto;
-      left: 16px;
+      left: 1rem;
     }
     /* Nothing in the panel may move while a slider is being dragged, so there is always room
        for the scrollbar, and the CSS box has a fixed height */
@@ -114,11 +114,11 @@
   /* The left column is narrower on tablets, and the panel has to fit over it */
   @media screen and (min-width: 768px) and (max-width: 1023.98px) {
     .editor {
-      right: 12px;
-      width: 304px;
+      right: 0.75rem;
+      width: 19rem;
     }
     .editor[data-side="left"] {
-      left: 12px;
+      left: 0.75rem;
     }
   }
 
@@ -128,8 +128,8 @@
     .editor[data-side="left"] {
       inset: auto 0 0;
       width: auto;
-      max-height: 52dvh;
-      border-radius: 14px 14px 0 0;
+      max-height: calc(52dvh / var(--zoom));
+      border-radius: 0.875rem 0.875rem 0 0;
       overflow-y: auto;
       overscroll-behavior: contain;
     }

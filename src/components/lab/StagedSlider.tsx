@@ -111,7 +111,7 @@ export function StagedSlider({ config, value, onChange, stacked = false }: Stage
   return (
     // On phones the track moves below the label, so it can use the full width
     <div className={cn("flex flex-wrap items-center gap-y-2.5 px-3.5 py-3 bg-foreground/[0.04] backdrop-blur-xl border border-foreground/10 rounded-md", !stacked && "lg:h-11 lg:flex-nowrap lg:py-0")}>
-      <span className={cn("text-[13px] text-muted-foreground whitespace-nowrap flex-1", !stacked && "lg:flex-none lg:w-[130px]")}>
+      <span className={cn("text-[0.8125rem] text-muted-foreground whitespace-nowrap flex-1", !stacked && "lg:flex-none lg:w-[130px]")}>
         {label}
       </span>
 
@@ -125,7 +125,7 @@ export function StagedSlider({ config, value, onChange, stacked = false }: Stage
         aria-valuenow={current}
         aria-valuetext={`${displayValue}${unit}`}
         // The space above and below the track reacts too, which makes it easier to hit
-        className={cn("order-last basis-full flex-1 relative h-[18px] rounded-none cursor-pointer select-none touch-pan-y before:absolute before:inset-x-0 before:-inset-y-3", !stacked && "lg:order-none lg:basis-0")}
+        className={cn("order-last basis-full flex-1 relative h-[1.125rem] rounded-none cursor-pointer select-none touch-pan-y before:absolute before:inset-x-0 before:-inset-y-3", !stacked && "lg:order-none lg:basis-0")}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -150,12 +150,12 @@ export function StagedSlider({ config, value, onChange, stacked = false }: Stage
         </div>
 
         <div
-          className="absolute top-1/2 w-[3px] h-[30px] bg-foreground rounded-[1px] -translate-x-1/2 -translate-y-1/2 z-10 shadow-[0_0_4px_rgba(0,0,0,0.5)] cursor-grab active:cursor-grabbing"
+          className="absolute top-1/2 w-[3px] h-[1.875rem] bg-foreground rounded-[1px] -translate-x-1/2 -translate-y-1/2 z-10 shadow-[0_0_4px_rgba(0,0,0,0.5)] cursor-grab active:cursor-grabbing"
           style={{ left: `${pct}%` }}
         />
       </div>
 
-      <span className="text-[13px] text-muted-foreground text-right min-w-14 pl-3.5 shrink-0 tabular-nums">
+      <span className="text-[0.8125rem] text-muted-foreground text-right min-w-14 pl-3.5 shrink-0 tabular-nums">
         {displayValue}{unit}
       </span>
     </div>
