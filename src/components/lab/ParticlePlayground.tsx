@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ParticleCanvasOptions } from "package-particlefx";
+import { themeColour } from "@/editor/colour";
 import { drawWithDots } from "@/scripts/particles";
 import { Button, LinkButton, Row, Segmented } from "./controls";
 import { Showcase } from "./Showcase";
@@ -20,6 +21,12 @@ const shapes = [
 ];
 type Shape = (typeof shapes)[number]["value"];
 
+/** From the theme's colour to halfway its text colour */
+function themeColours() {
+  const [hue, text] = [themeColour("--color"), themeColour("--foreground")];
+  return [hue, hue.map((value, i) => Math.round((value + text[i]) / 2))].map((rgb) => `rgb(${rgb.join(", ")})`);
+}
+
 /** The word as an image, as large as the stage allows */
 function letters(stage: HTMLElement, word: string) {
   const canvas = document.createElement("canvas");
@@ -35,8 +42,9 @@ function letters(stage: HTMLElement, word: string) {
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   const colour = pen.createLinearGradient(width * 0.12, 0, width * 0.88, 0);
-  colour.addColorStop(0, "#10b981");
-  colour.addColorStop(1, "#6366f1");
+  const [from, to] = themeColours();
+  colour.addColorStop(0, from);
+  colour.addColorStop(1, to);
   pen.fillStyle = colour;
   pen.fillText(text, width / 2, height / 2);
   return { imageSrc: canvas.toDataURL(), width, height };
@@ -78,7 +86,25 @@ export default function ParticlePlayground() {
     });
     resized.observe(box);
 
+    // The word changes colour with the theme, and with the accent from the editor's stylesheet
+    let colours = themeColours().join();
+    let wait: ReturnType<typeof setTimeout>;
+    const recoloured = new MutationObserver(() => {
+      clearTimeout(wait);
+      wait = setTimeout(() => {
+        const now = themeColours().join();
+        if (now === colours || !box.clientWidth) return;
+        colours = now;
+        redraw({ imageSrc: letters(box, latestWord.current).imageSrc });
+      }, 120);
+    });
+    recoloured.observe(document.documentElement, { attributeFilter: ["class"] });
+    recoloured.observe(document.body, { attributeFilter: ["data-theme"] });
+    recoloured.observe(document.head, { childList: true, subtree: true });
+
     return () => {
+      clearTimeout(wait);
+      recoloured.disconnect();
       resized.disconnect();
       drawing.current?.then(({ fx }) => fx.destroy());
     };

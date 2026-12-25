@@ -26,7 +26,7 @@ const millisecondsInYear = 1000 * 60 * 60 * 24 * 365
             <div class="relative flex flex-col pb-6 print:pb-0 before:-ml-6 sm:col-span-10 before:w-px print:before:hidden before:absolute timeline-line before:bg-skin-muted before:h-full before:mt-2">
             <div class="timeline-dot absolute w-2 h-2 bg-skin-muted rounded-full mt-2 -translate-x-[1.71rem] ring print:hidden ring-skin-fill"></div>
               <h3>
-                <span class="inline-flex items-center text-lg print:text-base leading-tight group/link focus-visible:text-amber-500">
+                <span class="inline-flex items-center text-lg print:text-base leading-tight group/link">
                   <span>{position} <span>@</span>
                   {url ? (
                     <a data-ccursor class="text-skin-hue inline-block w-max" href={url} title={`Visit ${name}`} target="_blank" rel="noopener">{name}</a>

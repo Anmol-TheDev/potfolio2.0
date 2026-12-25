@@ -39,7 +39,7 @@ const tabs = [
           data-ccursor
           aria-expanded="false"
           aria-controls="editor"
-          class="flex h-11 items-center gap-2 rounded-md bg-own px-4 text-sm font-semibold text-[rgb(var(--color-fill))] transition-[filter] hover:brightness-110"
+          class="flex h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[rgb(var(--color-fill))] transition-[filter] hover:brightness-110"
         >
           <Icon name="ri:equalizer-line" width={18} height={18} />
           <span data-label aria-live="polite">Edit this site</span>
@@ -76,7 +76,7 @@ const tabs = [
               class:list={[
                 "!rounded-none border-0 border-b-2 border-solid py-1 text-xl transition-colors",
                 current
-                  ? "border-own text-foreground"
+                  ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
               ]}
             >

@@ -16,21 +16,12 @@
   }
 
   @media screen {
-    .editing {
-      --others: #9a3412;
-    }
-    .dark.editing {
-      --others: #f59e0b;
-    }
-
+    /* My own work has a solid line in the theme's colour, borrowed work a dashed grey one */
     .editing :is([data-part], .editor-maker) {
       --mark: rgb(var(--color-text-muted));
     }
     .editing [data-by="me"] {
-      --mark: var(--own);
-    }
-    .editing [data-by="others"] {
-      --mark: var(--others);
+      --mark: var(--primary);
     }
     .editor-maker {
       color: var(--mark);
@@ -150,7 +141,7 @@
     [data-item][data-dnd-dragging],
     [data-part][data-dnd-dragging] {
       background: linear-gradient(rgba(var(--color-button-muted), 0.7) 0 0), rgb(var(--color-fill));
-      box-shadow: 0 0 0 2px var(--own), 0 22px 50px rgb(0 0 0 / 0.4);
+      box-shadow: 0 0 0 2px var(--primary), 0 22px 50px rgb(0 0 0 / 0.4);
       outline: none !important;
     }
     /* Where it will land */
@@ -159,7 +150,7 @@
       background: rgba(var(--foreground), 0.04) !important;
       border-color: transparent !important;
       box-shadow: none !important;
-      outline: 2px dashed var(--own) !important;
+      outline: 2px dashed var(--primary) !important;
       outline-offset: -2px !important;
     }
     [data-dnd-placeholder] > * {

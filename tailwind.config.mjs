@@ -26,7 +26,6 @@ module.exports = {
         'blue': '#5fafd7',
         'green': '#87d787',
         'nvim-statusline': '#303030',
-        own: 'var(--own)',
         // The names shadcn-style components use, set to the site's themes.
         // Such a component works here as it is, in every theme
         background: withOpacity("--color-fill"),
@@ -36,7 +35,7 @@ module.exports = {
           foreground: shade("--foreground", 0.8),
         },
         primary: {
-          DEFAULT: 'var(--own)',
+          DEFAULT: 'var(--primary)',
           foreground: withOpacity("--color-fill"),
         },
         skin: {

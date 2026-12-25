@@ -218,8 +218,9 @@
 
   body {
     @apply bg-nvim-bg text-nvim-fg font-mono;
-    /* Green marks my own work: the Lab and the editor */
-    --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 50%, black);
+    /* The theme's colour for buttons, lines and small text. On light backgrounds it is
+       darker, so it can be read in every theme */
+    --primary: color-mix(in srgb, rgb(var(--color)) 60%, black);
     /* Text in the Lab: its components, notes and tabs */
     --foreground: var(--color-text-base);
 
@@ -233,7 +234,7 @@
   }
 
   .dark body {
-    --own: rgb(var(--color-nvim-green));
+    --primary: rgb(var(--color));
   }
 
   /* This theme's grey on yellow is too faint for small text */
@@ -371,12 +372,12 @@ body {
   --astro-code-foreground: rgb(var(--foreground));
   --astro-code-background: rgba(var(--foreground), 0.05);
   --astro-code-token-comment: rgba(var(--foreground), 0.78);
-  --astro-code-token-string: color-mix(in srgb, var(--own) 80%, rgb(var(--foreground)));
+  --astro-code-token-string: color-mix(in srgb, var(--primary) 85%, rgb(var(--foreground)));
   --astro-code-token-string-expression: var(--astro-code-token-string);
   --astro-code-token-constant: var(--astro-code-token-string);
   --astro-code-token-link: var(--astro-code-token-string);
-  --astro-code-token-keyword: color-mix(in srgb, rgb(var(--color)) 50%, rgb(var(--foreground)));
-  --astro-code-token-function: color-mix(in srgb, rgb(var(--color-nvim-blue)) 35%, rgb(var(--foreground)));
+  --astro-code-token-keyword: color-mix(in srgb, var(--primary) 55%, rgb(var(--foreground)));
+  --astro-code-token-function: color-mix(in srgb, var(--primary) 30%, rgb(var(--foreground)));
   --astro-code-token-parameter: var(--astro-code-foreground);
   --astro-code-token-punctuation: var(--astro-code-foreground);
 }
