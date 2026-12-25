@@ -29,7 +29,7 @@ const tabs = [
     class="relative grid h-full max-w-7xl gap-12 p-8 max-sm:py-16 md:min-h-screen md:grid-cols-6 md:p-16 md:max-lg:grid-cols-[17.25rem_minmax(0,1fr)] md:max-lg:gap-8 md:max-lg:px-8 xl:gap-24 text-skin-base print:gap-4 print:py-4"
   >
     <div
-      class="side-column slide-enter space-y-6 ease-in md:col-span-2 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:space-y-0 md:sticky top-0 self-start h-min"
+      class="side-column slide-enter space-y-6 ease-in md:col-span-2 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:space-y-0 md:sticky md:top-16 self-start h-min"
     >
       <Hero className="col-span-2" />
       <div class="site-controls space-y-4 print:hidden">
@@ -111,6 +111,10 @@ const tabs = [
 <style is:global>
   * {
     scrollbar-color: rgb(var(--muted)) transparent;
+  }
+  /* A page that grows past the window gets a scrollbar, which would push everything aside */
+  html {
+    scrollbar-gutter: stable;
   }
   @page {
     size: auto;

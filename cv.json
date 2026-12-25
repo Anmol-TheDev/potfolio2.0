@@ -13,8 +13,8 @@
     "summary": "Frontend Developer with 1.8+ years building responsive, high-performance web applications using React, Next.js, and TypeScript. Delivered production e-commerce and logistics platforms across desktop and mobile. Strong focus on reusable component architecture, clean UI implementation, and end-to-end feature ownership in fast-moving startup environments.",
     "theme": "platinum",
     "location": {
-      "address": "Panipat",
-      "city": "Haryana",
+      "address": "Jaipur",
+      "city": "Rajasthan",
       "countryCode": "IN",
       "region": "India"
     },
@@ -39,13 +39,6 @@
         "color": "#378FE9",
         "username": "anmol-singh-a06148325",
         "url": "https://www.linkedin.com/in/anmol-singh-a06148325"
-      },
-      {
-        "network": "Email",
-        "icon": "ri:mail-fill",
-        "color": "#D44638",
-        "username": "anmolsingh",
-        "url": "mailto:anmolsingh51200@gmail.com"
       }
     ]
   },

@@ -2,7 +2,7 @@
 import { basics } from '@cv'
 import Section from '@/components/Section.astro'
 import { Icon } from 'astro-icon/components'
-const { name, animated_secondary_initial_label, animated_secondary_final_label, animated_main_label, image, location, email, resume } = basics
+const { name, animated_secondary_initial_label, animated_secondary_final_label, animated_main_label, image, location, email } = basics
 const { city, region, address } = location
 ---
 
@@ -47,7 +47,7 @@ const { city, region, address } = location
         <Icon class='print:hidden sm:group-hover:text-skin-hue' name='mdi:world' width={20} height={20} />
         {address}, {city}, {region}
       </div>
-      <a href="/lab#lab" data-ccursor class="relative w-max px-2 text-xs text-skin-muted underline decoration-dotted underline-offset-4 hover:text-skin-base print:hidden">This portrait runs on my npm library</a>
+      <a href="https://particleaj.vercel.app/" target="_blank" data-ccursor class="relative w-max px-2 text-xs text-skin-muted underline decoration-dotted underline-offset-4 hover:text-skin-base print:hidden">This portrait runs on my npm library</a>
       <div class="hidden print:block"><b>Contact: </b>{email}</div>
     </section>
   </div>
@@ -71,22 +71,11 @@ const { city, region, address } = location
                   data-umami-event={`${network} click`}
                   id={network}
                 >
-                  <Icon name={icon} width={28} height={28} class='sm:grayscale sm:group-hover/social:grayscale-0 transition-all' style=`color: ${color};` aria-label={network}/>
+                  <Icon name={icon} width={42} height={42} class='sm:grayscale sm:group-hover/social:grayscale-0 transition-all' style=`color: ${color};` aria-label={network}/>
                 </a>
               )
             })
           }
-          <a
-            data-ccursor
-            class="flex flex-col items-center justify-center rounded-md hover:cursor-none"
-            href={resume}
-            target="_blank"
-            rel="noopener"
-            aria-label="Resume PDF (opens in a new tab)"
-            title="Resume"
-          >
-            <Icon name="ri:file-user-line" width={28} height={28} class="text-skin-base transition-all sm:opacity-60 sm:group-hover/social:opacity-100" />
-          </a>
         </div>
         <button
           type="button"

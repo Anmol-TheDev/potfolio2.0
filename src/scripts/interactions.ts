@@ -35,11 +35,13 @@ document
   .querySelectorAll(".timeline-item")
   .forEach((item) => timelineObserver.observe(item));
 
-// A left column taller than the window scrolls to its end first, then sticks
+// The left column stays where it is while the page scrolls. One that is taller than the window
+// scrolls to its end first
 const side = document.querySelector<HTMLElement>(".side-column");
 if (side) {
   const stick = () => {
-    side.style.top = `${Math.min(0, innerHeight - side.offsetHeight - 24)}px`;
+    const gap = parseFloat(getComputedStyle(side.parentElement!).paddingTop);
+    side.style.top = `${Math.min(gap, innerHeight - side.offsetHeight - 24)}px`;
   };
   new ResizeObserver(stick).observe(side);
   addEventListener("resize", stick);

@@ -4,8 +4,6 @@
 
 /** How fast a row opens: larger is faster */
 const SPEED = 11;
-/** Space between an open row and the edge of the window */
-const EDGE = 24;
 /** Starts softly and ends softly, like a spring that never swings back */
 const ease = (time: number) => 1 - (1 + time) * Math.exp(-time);
 /** From here on nobody sees the rest of the movement */
@@ -38,12 +36,8 @@ export function startAccordion(list: HTMLElement) {
       .map((one) => ({ ...one, from: one.details.open ? one.panel.offsetHeight : 0, opens: one === row }));
     for (const one of rows) one.box.toggleAttribute("data-open", one === row);
 
-    let goal = start;
-    if (row) {
-      row.details.open = true;
-      // Moves up when there isn't enough room below, but never out of the window
-      goal = Math.max(EDGE, Math.min(start, innerHeight - EDGE - title.offsetHeight - contentOf(row)));
-    }
+    // It opens downwards. Scrolling to make room would pull the whole page along
+    if (row) row.details.open = true;
     // Whoever scrolls in the meantime knows better
     const { signal } = steering;
     const letGo = () => steering.abort();
@@ -58,7 +52,7 @@ export function startAccordion(list: HTMLElement) {
       const heights = moves.map((move) => Math.round(move.from + ((move.opens ? contentOf(move) : 0) - move.from) * part));
       moves.forEach(({ panel }, i) => (panel.style.height = `${heights[i]}px`));
       if (!signal.aborted) {
-        const top = Math.round(title.getBoundingClientRect().top - (start + (goal - start) * part));
+        const top = Math.round(title.getBoundingClientRect().top - start);
         if (top) scrollBy({ top, behavior: "instant" });
       }
       if (!done) return void (frame = requestAnimationFrame(step));

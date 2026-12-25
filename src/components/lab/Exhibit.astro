@@ -8,11 +8,10 @@ interface Props {
   title: string;
   /** What it is, in one line */
   line: string;
-  /** What else there is to know about it */
-  facts: Record<string, string>;
+
 }
 
-const { part, title, line, facts } = Astro.props;
+const { part, title, line } = Astro.props;
 ---
 
 <article
@@ -40,16 +39,6 @@ const { part, title, line, facts } = Astro.props;
     <div class="panel overflow-hidden rounded-none">
       <div class="rounded-none">
         <slot />
-        <dl class="grid gap-x-8 gap-y-4 rounded-none border-0 border-t border-solid border-foreground/10 p-5 sm:grid-cols-3">
-          {
-            Object.entries(facts).map(([name, value]) => (
-              <div>
-                <dt class="text-sm font-semibold text-foreground">{name}</dt>
-                <dd class="m-0 mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">{value}</dd>
-              </div>
-            ))
-          }
-        </dl>
       </div>
     </div>
   </details>
