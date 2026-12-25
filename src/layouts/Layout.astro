@@ -173,7 +173,7 @@ const breadcrumbSchema = {
         const palette = localStorage.getItem('data-theme');
         if (palette) document.body.dataset.theme = palette;
 
-        // What the visitor changed with the editor. src/editor/design.ts takes this over
+        // What the visitor restyled with the editor. src/editor/design.ts takes this over
         const edits = sessionStorage.getItem('design-css');
         if (edits) {
           const sheet = document.createElement('style');
@@ -181,7 +181,6 @@ const breadcrumbSchema = {
           sheet.media = 'screen';
           sheet.textContent = edits;
           document.head.append(sheet);
-          document.documentElement.classList.add('edited');
         }
 
         // Intro animations play on arrival and on reload, not when moving between pages
@@ -196,6 +195,45 @@ const breadcrumbSchema = {
       <div class="absolute bottom-auto left-[20%] right-auto top-0 h-[200px] w-[200px] -translate-x-[30%] translate-y-[20%] rounded-full bg-skin-hue/10 blur-[80px] invert-0 dark:bg-white/5"></div>
     </div>
     <slot />
+    <script is:inline>
+      // Puts every [data-list] in the order the visitor gave it with the editor, and all others in
+      // their own. It runs before the first paint, and src/editor/design.ts uses it as well.
+      window.arrange = (order) => {
+        let moved = false;
+        for (const list of document.querySelectorAll('[data-list]')) {
+          const items = [...list.children].filter(
+            (item) => (item.dataset.item || item.dataset.part) && !item.hasAttribute('data-dnd-placeholder')
+          );
+          if (!items.length) continue;
+          const key = (item) => item.dataset.item ?? item.dataset.part;
+          list.original ??= items.map(key);
+          const wanted = (order[list.dataset.list] ?? []).filter((name) => list.original.includes(name));
+          const names = [...new Set([...wanted, ...list.original])];
+          if (names.join() === items.map(key).join()) continue;
+          const end = items.at(-1).nextSibling;
+          for (const name of names) list.insertBefore(items.find((item) => key(item) === name), end);
+          // Moving an element would play the animation of its arrival again
+          if (document.readyState !== 'loading') list.classList.add('arranged');
+          moved = true;
+        }
+        return moved;
+      };
+      const savedOrder = () => {
+        try {
+          return JSON.parse(sessionStorage.getItem('design'))?.order ?? {};
+        } catch {
+          return {};
+        }
+      };
+      window.arrange(savedOrder());
+      document.documentElement.classList.toggle(
+        'edited',
+        Boolean(document.querySelector('#design') || Object.keys(savedOrder()).length)
+      );
+      // The printed resume keeps its own order
+      addEventListener('beforeprint', () => window.arrange({}));
+      addEventListener('afterprint', () => window.arrange(savedOrder()));
+    </script>
     <script src="../scripts/main.ts"></script>
     <BackgroundArt/>
   </body>

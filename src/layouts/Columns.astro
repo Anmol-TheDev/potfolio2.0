@@ -57,6 +57,8 @@ const tabs = [
     </div>
     <div
       id="content"
+      data-list="page/sections"
+      data-kind="sections"
       class="slide-enter-content min-w-0 space-y-12 md:col-span-4 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:grid-flow-row-dense print:gap-2 print:space-y-0"
     >
       {/* Links to a page end in this id, so phones open it below the left column */}
@@ -131,7 +133,8 @@ const tabs = [
       );
     }
 
-    .returning .slide-enter {
+    .returning .slide-enter,
+    .slide-enter-content.arranged > *:not(:has(.table-of-contents)) {
       animation: none;
     }
 
