@@ -56,16 +56,17 @@ async function start() {
     fx.startAnimation();
   }
   card.classList.add("has-dots");
-  frame.dataset.x += `, ${fx.getParticleCount().toLocaleString("en")} dots`;
 
-  const size = () => `${card.offsetWidth}x${card.offsetHeight}`;
+  const size = () => `${card.offsetWidth}x${card.offsetHeight}, ${frame.offsetWidth}x${frame.offsetLeft}`;
   let drawn = size();
-  new ResizeObserver(() => {
+  const watch = new ResizeObserver(() => {
     // The photo is hidden while printing
     if (!frame.offsetWidth || size() === drawn) return;
     drawn = size();
     update(paint());
-  }).observe(card);
+  });
+  watch.observe(card);
+  watch.observe(frame);
 }
 
 if (!reducedMotion) start();

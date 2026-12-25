@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -16,11 +17,13 @@ interface StagedSliderProps {
   config: SliderConfig;
   value?: number;
   onChange?: (value: number) => void;
+  /** The track always goes below the label, for narrow places */
+  stacked?: boolean;
 }
 
 // ─── Single Slider ───────────────────────────────────────────────────────────
 
-export function StagedSlider({ config, value, onChange }: StagedSliderProps) {
+export function StagedSlider({ config, value, onChange, stacked = false }: StagedSliderProps) {
   const { label, min, max, unit, stages, decimals = 0 } = config;
   const [internalValue, setInternalValue] = useState(config.defaultVal);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -99,7 +102,7 @@ export function StagedSlider({ config, value, onChange }: StagedSliderProps) {
     [current, min, max, stages, snap, update]
   );
 
-  const pct = ((current - min) / (max - min)) * 100;
+  const pct = Math.max(0, Math.min(1, (current - min) / (max - min))) * 100;
   const displayValue = decimals > 0 ? current.toFixed(decimals) : Math.round(current);
 
   // Generate tick marks
@@ -107,8 +110,8 @@ export function StagedSlider({ config, value, onChange }: StagedSliderProps) {
 
   return (
     // On phones the track moves below the label, so it can use the full width
-    <div className="flex flex-wrap items-center gap-y-2.5 px-3.5 py-3 lg:h-11 lg:flex-nowrap lg:py-0 bg-foreground/[0.04] backdrop-blur-xl border border-foreground/10 rounded-md">
-      <span className="text-[13px] text-muted-foreground whitespace-nowrap flex-1 lg:flex-none lg:w-[130px]">
+    <div className={cn("flex flex-wrap items-center gap-y-2.5 px-3.5 py-3 bg-foreground/[0.04] backdrop-blur-xl border border-foreground/10 rounded-md", !stacked && "lg:h-11 lg:flex-nowrap lg:py-0")}>
+      <span className={cn("text-[13px] text-muted-foreground whitespace-nowrap flex-1", !stacked && "lg:flex-none lg:w-[130px]")}>
         {label}
       </span>
 
@@ -122,7 +125,7 @@ export function StagedSlider({ config, value, onChange }: StagedSliderProps) {
         aria-valuenow={current}
         aria-valuetext={`${displayValue}${unit}`}
         // The space above and below the track reacts too, which makes it easier to hit
-        className="order-last basis-full lg:order-none lg:basis-0 flex-1 relative h-[18px] rounded-none cursor-pointer select-none touch-pan-y before:absolute before:inset-x-0 before:-inset-y-3"
+        className={cn("order-last basis-full flex-1 relative h-[18px] rounded-none cursor-pointer select-none touch-pan-y before:absolute before:inset-x-0 before:-inset-y-3", !stacked && "lg:order-none lg:basis-0")}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

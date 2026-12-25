@@ -6,7 +6,7 @@ import { Icon } from 'astro-icon/components'
 const groups = [...new Set(skills.map(({ group }) => group))]
 ---
 
-<Section data-x="Skills.astro" className={Astro.props.className} title='Skills' id='skills'>
+<Section data-part="skills" className={Astro.props.className} title='Skills' id='skills'>
   <dl class='flex flex-col gap-5 print:gap-1'>
     {
       groups.map(group => (

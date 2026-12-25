@@ -22,16 +22,16 @@ export const prerender = true;
       behind it.
     </p>
     <div class="mt-4 grid gap-8">
-      <Exhibit x={"ParticlePlayground.tsx\nParticleFX, on npm\ncanvas, no dependencies"}>
+      <Exhibit part="particles">
         <ParticlePlayground client:load />
       </Exhibit>
-      <Exhibit x={"StagedSlider.tsx\nReact"}>
+      <Exhibit part="slider">
         <SpringTuner client:visible />
       </Exhibit>
-      <Exhibit x={"ScrollspyTOC.tsx\nReact and one SVG path"}>
+      <Exhibit part="scrollspy">
         <ScrollspyDemo client:visible />
       </Exhibit>
-      <Exhibit x={"plants.ts\nafter ArtPlum.vue\nby Anthony Fu"} by="others">
+      <Exhibit part="plants">
         <PlantsDemo client:visible />
       </Exhibit>
     </div>

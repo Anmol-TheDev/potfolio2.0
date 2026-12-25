@@ -173,6 +173,17 @@ const breadcrumbSchema = {
         const palette = localStorage.getItem('data-theme');
         if (palette) document.body.dataset.theme = palette;
 
+        // What the visitor changed with the editor. src/editor/design.ts takes this over
+        const edits = sessionStorage.getItem('design-css');
+        if (edits) {
+          const sheet = document.createElement('style');
+          sheet.id = 'design';
+          sheet.media = 'screen';
+          sheet.textContent = edits;
+          document.head.append(sheet);
+          document.documentElement.classList.add('edited');
+        }
+
         // Intro animations play on arrival and on reload, not when moving between pages
         const [entry] = performance.getEntriesByType('navigation');
         const returning = sessionStorage.getItem('visited') && entry?.type !== 'reload';

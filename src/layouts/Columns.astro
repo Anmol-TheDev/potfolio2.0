@@ -4,11 +4,10 @@ import { Icon } from "astro-icon/components";
 import Layout from "@layouts/Layout.astro";
 
 import About from "@/components/sections/About.astro";
+import Editor from "@/components/Editor.astro";
 import Hero from "@/components/sections/Hero.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 import ThemeSwitch from "@/components/ThemeSwitch.astro";
-import NeovimButton from "@/components/neovim/Button.astro";
-import Xray from "@/components/Xray.astro";
 
 interface Props {
   title: string;
@@ -32,24 +31,32 @@ const tabs = [
       class="side-column slide-enter space-y-6 ease-in md:col-span-2 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:space-y-0 md:sticky top-0 self-start h-min"
     >
       <Hero className="col-span-2" />
-      <About className="col-span-3" />
       <div class="flex items-center gap-3 print:hidden">
         <ThemeSwitch />
         <button
-          id="xray"
+          id="edit"
           type="button"
           data-ccursor
-          aria-pressed="false"
-          title="See what this page is made of, and who made it"
-          class="flex items-center gap-1.5 rounded-md border border-solid border-own px-3 py-1.5 font-mono text-sm font-bold text-own transition-colors aria-pressed:bg-own aria-pressed:text-[rgb(var(--color-fill))]"
+          aria-expanded="false"
+          aria-controls="editor"
+          class="flex h-11 items-center gap-2 rounded-md bg-own px-4 text-sm font-semibold text-[rgb(var(--color-fill))] transition-[filter] hover:brightness-110"
         >
-          <Icon name="ri:qr-scan-2-line" width={16} height={16} />
-          X-ray
+          <Icon name="ri:equalizer-line" width={18} height={18} />
+          <span data-label aria-live="polite">Edit this site</span>
+        </button>
+        <button
+          id="edit-reset"
+          type="button"
+          data-ccursor
+          class="px-2 py-1 text-sm text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
+        >
+          Reset
         </button>
       </div>
-      <NeovimButton />
+      <About className="col-span-3" />
     </div>
     <div
+      id="content"
       class="slide-enter-content min-w-0 space-y-12 md:col-span-4 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:grid-flow-row-dense print:gap-2 print:space-y-0"
     >
       {/* Links to a page end in this id, so phones open it below the left column */}
@@ -79,7 +86,7 @@ const tabs = [
       <slot />
     </div>
   </main>
-  <Xray />
+  <Editor />
   <KeyboardManager />
 </Layout>
 

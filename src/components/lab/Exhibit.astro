@@ -1,18 +1,16 @@
 ---
 // The box around a component in the Lab. What's inside comes from Showcase.tsx
 interface Props {
-  /** What X-ray mode says about it */
-  x: string;
-  by?: "me" | "others";
+  /** Its entry in src/editor/parts.ts, so it can be edited */
+  part: string;
 }
 
-const { x, by = "me" } = Astro.props;
+const { part } = Astro.props;
 ---
 
 <article
   data-reveal
-  data-x={x}
-  data-by={by}
+  data-part={part}
   class="exhibit min-w-0 overflow-hidden rounded-xl border border-solid border-foreground/15 bg-background/80 shadow-xl shadow-black/10 backdrop-blur-sm"
 >
   <slot />
@@ -39,20 +37,5 @@ const { x, by = "me" } = Astro.props;
   .exhibit pre {
     scrollbar-width: thin;
     scrollbar-color: rgba(var(--foreground), 0.25) transparent;
-  }
-
-  /* The colours are in globals.css */
-  .token-comment {
-    color: var(--astro-code-token-comment);
-  }
-  .token-string,
-  .token-number {
-    color: var(--astro-code-token-string);
-  }
-  .token-keyword {
-    color: var(--astro-code-token-keyword);
-  }
-  .token-tag {
-    color: var(--astro-code-token-function);
   }
 </style>

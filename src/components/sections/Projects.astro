@@ -5,19 +5,18 @@ import { Icon } from "astro-icon/components";
 import { projects } from "@cv";
 ---
 
-<Section data-x="Projects.astro" className={Astro.props.className} title="Projects" id="projects">
+<Section data-part="projects" className={Astro.props.className} title="Projects" id="projects">
   <div class="grid grid-cols-1 gap-3 md:grid-cols-2 print:flex print:flex-col">
     {
       projects && projects.map(
-        ({ url, description, role, highlights, name, kind, date, isActive, github, stack }) => {
+        ({ url, description, role, name, kind, date, isActive, github, stack }) => {
           // Fall back to the code when there is no live site
           const link = isActive ? url : github;
-          const [shown, more] = [highlights.slice(0, 4), highlights.slice(4)];
           return (
             <article
               data-reveal
               data-spotlight
-              class="spotlight grid-span-1 group relative flex min-h-80 flex-col overflow-hidden rounded-md bg-skin-button-muted/50 p-5 shadow-sm ring-1 ring-skin-muted sm:hover:ring-2 sm:hover:ring-skin-hue sm:hover:-translate-y-1 transition-all duration-300 ease-out"
+              class="spotlight grid-span-1 group relative flex flex-col overflow-hidden rounded-md bg-skin-button-muted/50 p-5 shadow-sm ring-1 ring-skin-muted sm:hover:ring-2 sm:hover:ring-skin-hue sm:hover:-translate-y-1 transition-all duration-300 ease-out"
             >
               <div
                 class='relative z-10 flex items-center justify-between space-x-[10px]'
@@ -68,27 +67,6 @@ import { projects } from "@cv";
                   <b class="font-semibold text-skin-base">What I did: </b>{role}
                 </p>
               )}
-              <ul class='relative z-10 mt-1 text-sm'>
-                {shown.map((highlight) => <li data-ccursor class="w-max max-w-full">{highlight}</li>)}
-              </ul>
-              {more.length > 0 && (
-                <>
-                  <div class="more-highlights relative z-10" id={`more-${name.replace(/\W+/g, "-")}`} inert>
-                    <ul class="min-h-0 overflow-hidden text-sm">
-                      {more.map((highlight, i) => <li class:list={["w-max max-w-full", { "mt-1": i === 0 }]}>{highlight}</li>)}
-                    </ul>
-                  </div>
-                  <button
-                    type="button"
-                    data-ccursor="lift"
-                    aria-expanded="false"
-                    aria-controls={`more-${name.replace(/\W+/g, "-")}`}
-                    data-more={`+${more.length} more`}
-                    class="more-button relative z-10 ml-4 mt-2 w-fit text-xs text-skin-muted underline transition-colors hover:text-skin-base"
-                  >{`+${more.length} more`}</button>
-                </>
-              )}
-              
               <ul class="flex print:hidden relative z-10 flex-wrap gap-2 mt-auto pt-4" aria-label="Technologies used">
                 {stack && Object.entries(stack).map(([label, icon]) => (
                   <li data-ccursor="lift" class="border-skin-hue/60 text-skin-hue print:p-0 print:bg-transparent print:text-zinc-800 flex gap-1 items-center border-solid print:border-none border rounded-md px-2 py-0.5 text-xs backdrop-blur-sm group/stack">
@@ -107,42 +85,3 @@ import { projects } from "@cv";
     }
   </div>
 </Section>
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.more-button').forEach(button => {
-    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
-    button.addEventListener('click', () => {
-      const open = panel.classList.toggle('open');
-      panel.inert = !open;
-      button.setAttribute('aria-expanded', String(open));
-      button.textContent = open ? 'Show less' : button.dataset.more!;
-    });
-  });
-</script>
-
-<style>
-  ul {
-    @apply ml-4 list-disc space-y-1;
-    li {
-      @apply text-skin-muted marker:text-skin-hue;
-    }
-  }
-
-  .more-highlights {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-  }
-  .more-highlights.open {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  .more-highlights ul {
-    @apply pl-4 ml-0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .more-highlights {
-      transition: none;
-    }
-  }
-</style>

@@ -4,7 +4,7 @@ import { Icon } from 'astro-icon/components'
 import { education } from '@cv'
 ---
 
-<Section data-x="Education.astro" className={Astro.props.className} title='Education' id='education'>
+<Section data-part="education" className={Astro.props.className} title='Education' id='education'>
   <ul class='space-y-4 print:space-y-0'>
     {
       education.map(({ institution, location, startDate, endDate, area }) => (

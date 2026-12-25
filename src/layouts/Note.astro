@@ -14,7 +14,7 @@ const { title, description } = frontmatter;
   {/* The contents list needs room next to the text, so it's only there on wide screens */}
   <div>
     <ScrollspyTOC client:media="(min-width: 1280px)" className="!gap-10 !p-0 lg:max-xl:[&>aside]:hidden">
-      <div class="note max-w-prose" data-x={`${url?.split("/").pop()}.mdx`}>
+      <div class="note max-w-prose" data-part="note">
         <h2 class="text-balance text-3xl text-foreground">{title}</h2>
         <slot />
         <p>

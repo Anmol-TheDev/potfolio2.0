@@ -9,12 +9,12 @@ const button =
 const quiet = 'border-skin-hue/30 text-skin-base hover:border-skin-hue hover:text-skin-hue'
 ---
 
-<Section data-x="Contact.astro" className={Astro.props.className} title='Get in touch' id='contact'>
+<Section data-part="contact" className={Astro.props.className} title='Get in touch' id='contact'>
   <div data-reveal data-spotlight class='spotlight relative overflow-hidden rounded-md bg-skin-button-muted/50 p-6 ring-1 ring-skin-muted'>
     <div class='relative z-10 flex flex-col gap-5'>
       <div>
         <p class='text-sm text-skin-muted'>Have a project or a role in mind? Send me an email.</p>
-        <p class='mt-1 break-all text-lg text-skin-base sm:text-xl'>{email}</p>
+        <p class='email mt-1 break-all text-lg text-skin-base sm:text-xl'>{email}</p>
       </div>
       <div class='flex flex-wrap gap-3'>
         <a href={`mailto:${email}`} class:list={[button, 'group border-transparent bg-skin-button-accent text-skin-inverted hover:brightness-110']}>

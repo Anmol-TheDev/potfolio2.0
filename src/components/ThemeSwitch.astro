@@ -21,29 +21,12 @@ import { Icon } from 'astro-icon/components'
         <Icon name='ri:sun-fill' class='dark:hidden' width={28} height={28} />
       </i>
     </button>
-    <select
-      data-ccursor
-      id='themeSelect'
-      class='block w-full rounded-md border-0 bg-transparent py-1.5 pl-3 pr-10 ring-1 ring-inset ring-skin-muted focus:ring-2 focus:ring-skin-hue sm:text-sm sm:leading-6 text-skin-hue hover:cursor-none'>
-      <option value='red'>Red</option>
-      <option value='orange'>Orange</option>
-      <option value='cyber'>Cyberpunk</option>
-      <option value='green'>Green</option>
-      <option value='blue'>Blue</option>
-      <option value="platinum">Platinum</option>
-      <option value="sunset">Sunset</option>
-    </select>
   </div>
 </div>
 
 <style>
   :global(.dark) {
     color-scheme: dark;
-  }
-
-  select option {
-    background-color: var(--skin-bg);
-    color: var(--skin-base);
   }
 </style>
 
@@ -99,32 +82,9 @@ import { Icon } from 'astro-icon/components'
     localStorage.setItem('theme', isDark ? 'dark' : 'light')
   }
 
-  function updateDataTheme(value: string) {
-    document.body.setAttribute('data-theme', value)
-    localStorage.setItem('data-theme', value)
-  }
-
   const themeSwitchButton = document.getElementById('themeSwitch')
   if (themeSwitchButton) {
     themeSwitchButton.addEventListener('click', toggleDark)
-  }
-
-  const themeSelect = document.getElementById(
-    'themeSelect'
-  ) as HTMLSelectElement
-
-  if (themeSelect) {
-    themeSelect.addEventListener('change', e => {
-      const selectedTheme = (e.target as HTMLSelectElement).value
-      updateDataTheme(selectedTheme)
-    })
-  }
-
-  // Initialize data-theme based on stored value or default
-  const storedDataTheme = document.body.getAttribute('data-theme')!
-
-  if (themeSelect) {
-    themeSelect.value = storedDataTheme
   }
 
   // Print in light mode, then restore the chosen theme

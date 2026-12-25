@@ -218,7 +218,7 @@
 
   body {
     @apply bg-nvim-bg text-nvim-fg font-mono;
-    /* Green marks my own work: the Lab and X-ray */
+    /* Green marks my own work: the Lab and the editor */
     --own: color-mix(in srgb, rgb(var(--color-nvim-green)) 50%, black);
     /* Text in the Lab: its components, notes and tabs */
     --foreground: var(--color-text-base);
@@ -379,6 +379,21 @@ body {
   --astro-code-token-function: color-mix(in srgb, rgb(var(--color-nvim-blue)) 35%, rgb(var(--foreground)));
   --astro-code-token-parameter: var(--astro-code-foreground);
   --astro-code-token-punctuation: var(--astro-code-foreground);
+}
+
+/* What CodeView.tsx and the editor call the parts of their code */
+.token-comment {
+  color: var(--astro-code-token-comment);
+}
+.token-string,
+.token-number {
+  color: var(--astro-code-token-string);
+}
+.token-keyword {
+  color: var(--astro-code-token-keyword);
+}
+.token-tag {
+  color: var(--astro-code-token-function);
 }
 
 ::-webkit-scrollbar {

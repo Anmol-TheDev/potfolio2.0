@@ -57,6 +57,7 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
 
   import HotKeyPad from 'hotkeypad'
   import { basics } from '@cv'
+  import { setTheme, themes } from '@/lib/themes'
 
   const hotkeypad = new HotKeyPad()
   const info = hotkeypad.instance.getAttribute('data-info') ?? '[]'
@@ -132,7 +133,35 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
       },
     })),
     ...data,
+    // The menu needs a hotkey for every command. A whole word never fires, so these only
+    // answer to a click or Enter. The styles below hide the word
+    ...themes.map(({ value, name, colour }) => ({
+      id: `theme-${value}`,
+      title: `${name} theme`,
+      icon: `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${colour}"/></svg>`,
+      hotkey: value,
+      section: 'Colours',
+      handler: () => setTheme(value),
+    })),
+    // Neovim mode is made for a keyboard and a wide screen
+    ...(matchMedia('(min-width: 768px)').matches
+      ? [
+          {
+            id: 'neovim',
+            title: 'Neovim Mode',
+            icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M13 17h6"/></svg>',
+            hotkey: 'neovim',
+            section: 'Extras',
+            handler: () => location.assign('/neovim'),
+          },
+        ]
+      : []),
   ])
+
+  // Keep the picked command in view when moving with the arrow keys
+  hotkeypad.instance.addEventListener('keydown', () => {
+    hotkeypad.instance.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' })
+  })
 
   document.querySelectorAll('.footer-button').forEach(button => {
     button.addEventListener('click', () => {
@@ -161,13 +190,13 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
 </script>
 
 <style>
-  @media (min-width: 601px) {
+  @media (min-width: 640px) {
     .footer-button {
       display: none;
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 639.98px) {
     .footer-button {
       background: rgb(var(--color-button-muted));
       position: fixed;
@@ -183,6 +212,16 @@ const profilesInfo = profiles.filter(({ url }) => !url.startsWith('mailto:')).ma
       justify-content: center;
       cursor: pointer;
     }
+  }
+
+  #hotkeypad :global([data-sections]) {
+    display: block;
+    max-height: min(55vh, 30rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #hotkeypad :global(:is([data-section='colours'], [data-section='extras']) li > div) {
+    display: none;
   }
 
   #hotkeypad {
