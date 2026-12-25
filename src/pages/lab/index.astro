@@ -16,11 +16,14 @@ export const prerender = true;
   path="/lab"
 >
   {/* Above the plants, so they don't grow over the components */}
-  <Section title="Components to play with" className="relative z-10">
-    <p class="max-w-prose text-sm text-muted-foreground">
-      Everything here is running. Drag, type and scroll, then switch to Code to read or copy what's
-      behind it.
-    </p>
+  <Section className="relative z-10">
+    <div data-part="intro" class="grid gap-4">
+      <h2 data-ccursor="lift" class="w-max max-w-full pb-4 text-3xl text-skin-base sm:hover:text-skin-hue">Components to play with</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
+        Everything here is running. Drag, type and scroll, then switch to Code to read or copy
+        what's behind it.
+      </p>
+    </div>
     <div data-list="page/exhibits" data-kind="sections" class="mt-4 grid gap-8">
       <Exhibit part="particles">
         <ParticlePlayground client:load />

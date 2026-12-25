@@ -92,7 +92,7 @@ const cards = "#projects article";
 export const wholePage: Part = {
   id: "page",
   name: "Whole page",
-  hint: "This is the real page. Drag a colour onto any part of it, or click a part to change it.",
+  hint: "This is the real page. Drag a colour onto any part of it, or click a part to change it. Click again to pick anything inside it, and double-click text to type.",
   credit: [
     { text: "The cursor is by", link: { name: "Pavel Laptev", href: "https://github.com/PavelLaptev/context-cursor" } },
     { text: "The plants are after", link: { name: "Anthony Fu", href: "https://github.com/antfu/antfu.me" } },
@@ -239,6 +239,19 @@ export const parts: Part[] = [
       px("Padding", "#contact .spotlight", "padding", [8, 72, 9]),
       fill("#contact .spotlight"),
       px("Email", "#contact .email", "font-size", [14, 38, 9]),
+    ],
+  },
+  {
+    id: "tabs",
+    name: "Tabs",
+    controls: [px("Text", '#content [data-part="tabs"] a', "font-size", [14, 44, 16]), px("Space between tabs", '#content [data-part="tabs"]', "gap", [8, 72, 9])],
+  },
+  {
+    id: "intro",
+    name: "Introduction",
+    controls: [
+      px("Heading", '#content [data-part="intro"] h2', "font-size", [18, 66, 13]),
+      px("Text", '#content [data-part="intro"] p', "font-size", [11, 23, 13]),
     ],
   },
   exhibit("particles", "ParticleFX", {

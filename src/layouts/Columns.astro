@@ -32,7 +32,7 @@ const tabs = [
       class="side-column slide-enter space-y-6 ease-in md:col-span-2 md:max-lg:col-span-1 print:grid print:grid-cols-5 print:space-y-0 md:sticky top-0 self-start h-min"
     >
       <Hero className="col-span-2" />
-      <div class="space-y-4 print:hidden">
+      <div class="site-controls space-y-4 print:hidden">
         <div class="flex items-center gap-3">
           <ThemeSwitch />
           <button
@@ -75,8 +75,9 @@ const tabs = [
       <nav
         id={path?.split("/").pop() ?? "work"}
         aria-label="Pages"
-        class="flex scroll-mt-8 gap-6 md:scroll-mt-16 print:hidden"
+        class="scroll-mt-8 md:scroll-mt-16 print:hidden"
       >
+        <div data-part="tabs" class="flex w-max gap-6">
         {
           tabs.map(({ name, href, current }) => (
             <a
@@ -94,6 +95,7 @@ const tabs = [
             </a>
           ))
         }
+        </div>
       </nav>
       <slot />
     </div>
