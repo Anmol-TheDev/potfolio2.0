@@ -69,7 +69,7 @@
       outline: 1.5px dashed var(--primary);
       outline-offset: 3px;
     }
-    .editing :is(section, .note)[data-part].hovered:not(#about) {
+    .editing section[data-part].hovered:not(#about) {
       outline-offset: 12px;
     }
     .holdable {
@@ -196,14 +196,18 @@
       background-color: rgba(var(--color-button-muted), 0.5);
     }
     .folded > .exhibit[data-part] {
+      height: auto;
       padding: 0;
+    }
+    .folded .panel {
+      display: none;
     }
     .folded.grid {
       row-gap: 0;
     }
     /* A part with a theme of its own. Sections have no background, so they get one, which reaches
        as far as the line around them does */
-    :is(section, .note)[data-part][data-theme]:not(#about) {
+    section[data-part][data-theme]:not(#about) {
       background: rgb(var(--color-fill));
       box-shadow: 0 0 0 12px rgb(var(--color-fill));
       border-radius: 0.5rem;

@@ -239,16 +239,6 @@ export const parts: Part[] = [
     ],
   },
   exhibit("particles", "ParticleFX"),
-  exhibit("slider", "Staged slider"),
   exhibit("scrollspy", "Scrollspy"),
-  exhibit("plants", "Plants"),
-  {
-    id: "note",
-    name: "Note",
-    controls: [
-      px("Text", "main .note[data-part] :is(p, li)", "font-size", [13, 25, 13]),
-      px("Line height", "main .note[data-part] :is(p, li)", "line-height", [18, 46, 15]),
-      px("Width", "main .note[data-part]", "max-width", [320, 800, 13], { wide: true }),
-    ],
-  },
+  exhibit("roots", "Root Spread"),
 ];

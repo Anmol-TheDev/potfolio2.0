@@ -476,7 +476,8 @@ export function lay(element: HTMLElement, change: Pick<Spot, "scale" | "turn">, 
 export function startHands(picked: () => HTMLElement | undefined, pick: (element: HTMLElement | undefined) => void) {
   const listening = new AbortController();
   const options = { signal: listening.signal, capture: true };
-  const skip = (target: Element) => !target.closest("main") || target.closest("[data-typing], .grip, .site-controls");
+  // With data-live something keeps working, such as the button that opens a component in the Lab
+  const skip = (target: Element) => !target.closest("main") || target.closest("[data-typing], [data-live], .grip, .site-controls");
 
   document.addEventListener("pointerdown", (event) => {
     const target = event.target as Element;

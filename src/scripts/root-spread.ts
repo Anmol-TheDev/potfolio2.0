@@ -1,4 +1,4 @@
-// Branches that grow in from the edges of a canvas: behind every page, and in the Lab.
+// Roots that grow in from the edges of a canvas: behind every page, and in the Lab.
 // After ArtPlum.vue by Anthony Fu (https://github.com/antfu/antfu.me, MIT)
 
 const r180 = Math.PI;
@@ -8,7 +8,7 @@ interface Options {
   width: number;
   height: number;
   color?: string;
-  /** Steps that are likely to branch, before a plant starts to thin out */
+  /** Steps that are likely to branch, before a root starts to thin out */
   branches?: number;
   /** Longest step, in pixels */
   length?: number;
@@ -41,8 +41,8 @@ const polar2cart = (x: number, y: number, r: number, theta: number): [number, nu
   y + r * Math.sin(theta),
 ];
 
-/** Clears the canvas and lets new plants grow on it. Returns a function that stops them */
-export function growPlants(
+/** Clears the canvas and lets new roots grow on it. Returns a function that stops them */
+export function growRoots(
   canvas: HTMLCanvasElement,
   { width, height, color = "#88888825", branches = 30, length = 6, bend = 15 }: Options,
 ) {

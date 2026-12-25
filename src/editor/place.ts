@@ -116,7 +116,7 @@ export function baseOf(element: HTMLElement): Record<string, string> {
     base["background-color"] = `color-mix(in srgb, ${colour} ${Math.round(solid * 100)}%, ${FILL})`;
   }
   // Sections have no background at all, so they get one, as far as their outline goes
-  if (!solid && element.matches("section, .note")) {
+  if (!solid && element.matches("section")) {
     base["background-color"] = FILL;
     base["box-shadow"] = `0 0 0 12px ${FILL}`;
   }

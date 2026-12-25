@@ -1,0 +1,114 @@
+---
+// A tiny model of every component, so a closed row already shows what's in it. It moves when the
+// row appears, and when someone points at it or opens it
+interface Props {
+  part: "particles" | "scrollspy" | "roots";
+}
+
+const { part } = Astro.props;
+
+/** The same "random" numbers in every build */
+let seed = 11;
+const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// Dots in a circle, and where each one flies to
+const dots = Array.from({ length: 49 }, (_, i) => ({ x: (i % 7) * 6 + 6, y: Math.floor(i / 7) * 6 + 6 }))
+  .filter(({ x, y }) => Math.hypot(x - 24, y - 24) < 20)
+  .map(({ x, y }) => {
+    const far = 0.35 + random() * 0.75;
+    return { x, y, to: `--x:${((x - 24) * far + (random() - 0.5) * 8).toFixed(1)}px;--y:${((y - 24) * far + (random() - 0.5) * 8).toFixed(1)}px` };
+  });
+
+// Every root splits into two, like in src/scripts/root-spread.ts
+const roots: { d: string; depth: number }[] = [];
+const grow = (x: number, y: number, angle: number, depth: number) => {
+  const length = 11.5 - depth * 1.5 + random() * 2;
+  const [nx, ny] = [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
+  roots.push({ d: `M${x.toFixed(1)} ${y.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}`, depth });
+  if (depth === 4) return;
+  grow(nx, ny, angle + 0.2 + random() * 0.35, depth + 1);
+  grow(nx, ny, angle - 0.2 - random() * 0.35, depth + 1);
+};
+if (part === "roots") grow(24, 1, Math.PI / 2, 0);
+
+const line = "M10 6V13C10 19 18 19 18 25V27C18 33 10 33 10 39V42";
+---
+
+<svg viewBox="0 0 48 48" width="48" height="48" class:list={["glyph shrink-0 overflow-visible", `glyph-${part}`]} fill="none" stroke-linecap="round" aria-hidden="true">
+  {part === "particles" && dots.map(({ x, y, to }) => <circle cx={x} cy={y} r="1.6" fill="currentColor" style={to} />)}
+  {
+    part === "scrollspy" && (
+      <>
+        <path d="M22 9h20M30 26h13M22 41h17" stroke="currentColor" stroke-width="2.5" opacity="0.45" />
+        <path d={line} stroke="currentColor" stroke-width="2" opacity="0.35" />
+        <path d={line} pathLength="100" stroke="currentColor" stroke-width="2" class="fill" />
+        <path d={line} pathLength="100" stroke="currentColor" stroke-width="7" class="head" />
+      </>
+    )
+  }
+  {part === "roots" && roots.map(({ d, depth }) => <path {d} pathLength="1" stroke="currentColor" stroke-width={2.2 - depth * 0.35} style={`--depth:${depth}`} />)}
+</svg>
+
+<style is:global>
+  .glyph {
+    color: rgba(var(--foreground), 0.6);
+    transition: color 0.3s ease;
+  }
+  .exhibit:is([data-open], :has(summary:hover)) .glyph {
+    color: var(--primary);
+  }
+  .glyph-scrollspy .fill {
+    stroke-dasharray: 34 200;
+  }
+  .glyph-scrollspy .head {
+    stroke-dasharray: 0.01 200;
+    stroke-dashoffset: -34;
+  }
+
+  .glyph-roots path {
+    stroke-dasharray: 1 2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .exhibit:is([data-open], .revealing, :has(summary:hover)) .glyph-particles circle {
+      animation: glyph-burst 1.1s cubic-bezier(0.3, 0, 0.1, 1);
+    }
+    .exhibit:is([data-open], .revealing, :has(summary:hover)) .glyph-scrollspy .fill {
+      animation: glyph-fill 1.1s cubic-bezier(0.4, 0, 0.1, 1);
+    }
+    .exhibit:is([data-open], .revealing, :has(summary:hover)) .glyph-scrollspy .head {
+      animation: glyph-head 1.1s cubic-bezier(0.4, 0, 0.1, 1);
+    }
+    .exhibit:is([data-open], .revealing, :has(summary:hover)) .glyph-roots path {
+      animation: glyph-grow 0.24s linear calc(var(--depth) * 0.16s) backwards;
+    }
+  }
+  @keyframes glyph-burst {
+    22% {
+      translate: var(--x) var(--y);
+    }
+  }
+  @keyframes glyph-fill {
+    from {
+      stroke-dasharray: 0 200;
+    }
+  }
+  @keyframes glyph-head {
+    from {
+      stroke-dasharray: 0.01 200;
+      stroke-dashoffset: 0;
+    }
+    45% {
+      stroke-dasharray: 14 200;
+    }
+  }
+  @keyframes glyph-grow {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
+    }
+  }
+</style>

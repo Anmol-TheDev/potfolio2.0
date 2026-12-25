@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { ParticleCanvasOptions } from "package-particlefx";
 import { themeColour } from "@/editor/colour";
-import { drawWithDots } from "@/scripts/particles";
+import { drawWithDots, reducedMotion } from "@/scripts/particles";
 import { Button, LinkButton, Row, Segmented } from "./controls";
 import { Showcase } from "./Showcase";
 import { StagedSlider, type SliderConfig } from "./StagedSlider";
+import { useShown } from "./useShown";
 
 const LONGEST = 12;
+/** Making the dots takes a moment. So it happens this many milliseconds after the page is ready,
+ *  and not while the row opens */
+const PREPARE = 1500;
 
 const gapConfig: SliderConfig = { label: "Space between dots", min: 4, max: 10, defaultVal: 5, unit: " px", stages: 7 };
 const pushConfig: SliderConfig = { label: "Pointer push", min: 10, max: 90, defaultVal: 50, unit: "", stages: 9 };
@@ -62,6 +66,7 @@ export default function ParticlePlayground() {
   const drawing = useRef<ReturnType<typeof drawWithDots>>(null);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latestWord = useRef(word);
+  const drawnWidth = useRef(0);
 
   const redraw = async (options: ParticleCanvasOptions) => {
     if (!drawing.current) return;
@@ -70,19 +75,32 @@ export default function ParticlePlayground() {
     setDots(fx.getParticleCount());
   };
 
-  useEffect(() => {
+  const draw = () => {
     const box = stage.current!;
-    let width = box.clientWidth;
+    // Some browsers only know the size once the row is open
+    if (drawing.current || !box.clientWidth) return;
+    drawnWidth.current = box.clientWidth;
     drawing.current = drawWithDots(box, {
       ...letters(box, latestWord.current),
       particleGap: gapConfig.defaultVal,
       mouseForce: pushConfig.defaultVal,
     });
     drawing.current.then(({ fx }) => setDots(fx.getParticleCount()));
+  };
+
+  // Every time someone opens the row, the word flies together
+  useShown(stage, () => {
+    if (!drawing.current) draw();
+    else if (!reducedMotion) drawing.current.then(({ scatter }) => scatter());
+  });
+
+  useEffect(() => {
+    const box = stage.current!;
+    const prepare = setTimeout(draw, PREPARE);
 
     const resized = new ResizeObserver(() => {
-      if (!box.clientWidth || box.clientWidth === width) return;
-      width = box.clientWidth;
+      if (!drawing.current || !box.clientWidth || box.clientWidth === drawnWidth.current) return;
+      drawnWidth.current = box.clientWidth;
       redraw(letters(box, latestWord.current));
     });
     resized.observe(box);
@@ -105,6 +123,7 @@ export default function ParticlePlayground() {
     recoloured.observe(document.head, { childList: true, subtree: true });
 
     return () => {
+      clearTimeout(prepare);
       clearTimeout(wait);
       recoloured.disconnect();
       resized.disconnect();
@@ -134,7 +153,7 @@ createParticleCanvas(document.querySelector("#logo"), {
   return (
     <Showcase
       title="ParticleFX"
-      about="My npm library that turns any image into particles. Move over the word or click it. The code follows the controls."
+      about="My npm library. Move over the word or click it. The code follows the controls."
       file="your-page.js"
       code={code}
       readout={dots ? `${dots.toLocaleString("en")} dots` : undefined}
@@ -192,7 +211,6 @@ createParticleCanvas(document.querySelector("#logo"), {
           >
             Scatter
           </Button>
-          <LinkButton icon="article" href="/lab/particlefx#particlefx">How it works</LinkButton>
           <LinkButton icon="npm" href="https://www.npmjs.com/package/package-particlefx">npm</LinkButton>
           <LinkButton icon="github" href="https://github.com/Anmol-TheDev/package-particleFx">GitHub</LinkButton>
         </>

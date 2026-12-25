@@ -5,6 +5,7 @@ import { Icon, Segmented } from "./controls";
 
 interface Props {
   title: string;
+  /** What to do with it */
   about: ReactNode;
   /** Name shown above the code */
   file: string;
@@ -24,20 +25,17 @@ const views = [
   { value: "code" as const, label: "Code", icon: <Icon name="code" className="size-4" /> },
 ];
 
-/** The frame around every component in the Lab: a stage, its controls, and the code behind it */
+/** What an open row in the Lab shows: a stage, its controls, and the code behind it */
 export function Showcase({ title, about, file, code, readout, controls, actions, children }: Props) {
   const [view, setView] = useState<"preview" | "code">("preview");
 
   return (
-    <div className="font-sans text-foreground">
-      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 p-5">
+    <div className="rounded-none font-sans text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-none border-0 border-t border-solid border-foreground/10 px-4 py-3 sm:px-5">
         {/* Takes all the room next to the switch. When the switch doesn't fit, it gets a line of its own */}
-        <div className="min-w-0 flex-[999_1_18rem]">
-          <h3 className="text-xl font-semibold text-foreground">{title}</h3>
-          <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">{about}</p>
-        </div>
+        <p className="min-w-0 flex-[999_1_18rem] text-pretty text-sm leading-relaxed text-muted-foreground">{about}</p>
         <Segmented label={`View of ${title}`} options={views} value={view} onChange={setView} className="grow" />
-      </header>
+      </div>
       {/* The code covers the preview, so switching never moves the page */}
       <div className="relative">
         <div inert={view === "code"} className={cn(view === "code" && "invisible")}>

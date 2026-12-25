@@ -1,519 +1,295 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-export interface HeadingNode {
-  id: string;
-  text: string;
-  level: "h2" | "h3";
-  children: HeadingNode[];
-  index: number;
-}
-
 export interface ScrollspyTOCProps {
-  /**
-   * The page content to wrap. The component will scan this
-   * content for headings and render a TOC sidebar alongside it.
-   */
-  children: React.ReactNode;
-  /**
-   * The CSS selectors for the headings to track: sections first, then the ones
-   * inside a section. Defaults to ["h2", "h3"].
-   */
-  headingSelectors?: [string, string];
-  /**
-   * Scroll the content in a box of its own, instead of following the page.
-   */
+  /** The content. The list next to it is made from the headings in here */
+  children: ReactNode;
+  /** The headings to list: sections first, then the ones inside a section */
+  headingSelectors?: [section: string, subsection: string];
+  /** Scroll the content in a box of its own, instead of following the page */
   contained?: boolean;
-  /**
-   * Optional className for the outer wrapper div.
-   */
   className?: string;
 }
 
-type ContentRef = React.RefObject<HTMLElement | null>;
-
-interface TOCItemProps {
-  node: HeadingNode;
-  isActive: boolean;
-  isChildActive: boolean;
-  onClick: (id: string) => void;
+interface Heading {
+  id: string;
+  text: string;
+  nested: boolean;
 }
 
-interface AnimatedSVGPathProps {
-  headings: HeadingNode[];
-  activeId: string | null;
-  totalItems: number;
-  prefersReducedMotion: boolean;
-}
+// ─── The headings ────────────────────────────────────────────────────────────
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const ITEM_HEIGHT = 36;
-const H3_INDENT = 14;
-const PATH_X_TRACK = 8;
-const PATH_CURVE = 10;
-const TEXT_INDENT = 20;
-
-// ─── Scrolling ────────────────────────────────────────────────────────────────
-
-/** Where the reader is, in the page or in the content's own box */
-function getView(box: HTMLElement | null) {
-  const el = box ?? document.documentElement;
-  return {
-    top: box ? box.getBoundingClientRect().top : 0,
-    height: el.clientHeight,
-    scrollY: el.scrollTop,
-    scrollHeight: el.scrollHeight,
-  };
-}
-
-// ─── Hooks ────────────────────────────────────────────────────────────────────
-
-function useHeadings(containerRef: ContentRef, [sections, subsections]: [string, string]): HeadingNode[] {
-  const [headings, setHeadings] = useState<HeadingNode[]>([]);
-  const selectorsJoined = `${sections},${subsections}`;
+/** All headings in the content. It looks again when the content changes */
+function useHeadings(content: RefObject<HTMLElement | null>, [section, subsection]: [string, string]) {
+  const [headings, setHeadings] = useState<Heading[]>([]);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    function collect() {
-      const els = Array.from(container!.querySelectorAll(selectorsJoined)) as HTMLElement[];
-
-      // Auto-assign IDs
-      els.forEach((el, i) => {
-        if (!el.id) {
-          el.id = `toc-heading-${i}-${el.textContent?.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")}`;
-        }
+    const collect = () => {
+      const found = [...content.current!.querySelectorAll<HTMLElement>(`${section},${subsection}`)].map((heading, i) => {
+        const text = heading.textContent ?? "";
+        // A link needs something to point at
+        heading.id ||= `toc-${i}-${text.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        return { id: heading.id, text, nested: !heading.matches(section) };
       });
-
-      // Build tree
-      const roots: HeadingNode[] = [];
-      let lastH2: HeadingNode | null = null;
-      let flatIndex = 0;
-
-      els.forEach((el) => {
-        const node: HeadingNode = {
-          id: el.id,
-          text: el.textContent || "",
-          level: el.matches(sections) ? "h2" : "h3",
-          children: [],
-          index: flatIndex++,
-        };
-        if (node.level === "h2") {
-          roots.push(node);
-          lastH2 = node;
-        } else if (lastH2) {
-          lastH2.children.push(node);
-        }
-      });
-
-      // Re-index flat
-      let fi = 0;
-      roots.forEach((h2) => {
-        h2.index = fi++;
-        h2.children.forEach((h3) => { h3.index = fi++; });
-      });
-
-      setHeadings(roots);
-    }
-
+      setHeadings((before) => (JSON.stringify(before) === JSON.stringify(found) ? before : found));
+    };
     collect();
-
-    const mo = new MutationObserver(collect);
-    mo.observe(container, { childList: true, subtree: true });
-    return () => mo.disconnect();
-  }, [containerRef, sections, selectorsJoined]);
+    const changes = new MutationObserver(collect);
+    changes.observe(content.current!, { childList: true, subtree: true });
+    return () => changes.disconnect();
+  }, [content, section, subsection]);
 
   return headings;
 }
 
-function useActiveHeading(headings: HeadingNode[], boxRef: ContentRef | null) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const activeIdRef = useRef<string | null>(null);
+/** How far someone has read, counted in headings: 2.5 is halfway from the third to the fourth */
+function readUpTo(headings: Heading[], box: HTMLElement | null) {
+  const { scrollTop, scrollHeight, clientHeight: height } = box ?? document.documentElement;
+  const longest = scrollHeight - height;
+  if (longest < 1) return 0;
 
-  const flatIds = useMemo(() => {
-    const ids: string[] = [];
-    headings.forEach((h2) => {
-      ids.push(h2.id);
-      h2.children.forEach((h3) => ids.push(h3.id));
-    });
-    return ids;
-  }, [headings]);
+  // Reading happens at an invisible mark near the top. It starts at the very top, and moves down
+  // to the bottom near the end, because the last headings can never come up to it
+  const near = Math.min(150, height * 0.3);
+  const end = Math.min(height * 0.6, longest);
+  const late = Math.max(0, 1 - (longest - scrollTop) / end);
+  const usual = Math.min(near, scrollTop);
+  const mark = usual + late * (height - usual);
 
-  useEffect(() => {
-    if (!flatIds.length) return;
-    const box = boxRef?.current ?? null;
-
-    const handleScroll = () => {
-      let currentActiveId: string | null = null;
-
-      const { top, height, scrollY, scrollHeight } = getView(box);
-      const distanceFromBottom = scrollHeight - (scrollY + height);
-      const start = Math.min(150, height * 0.3);
-
-      // When near the bottom of the page, headings at the end may never
-      // reach the top threshold (150px at most). Gradually relax the threshold
-      // so items activate naturally as they enter the viewport.
-      const bottomZone = height * 0.6;
-      let threshold: number;
-      if (distanceFromBottom < bottomZone) {
-        const t = 1 - distanceFromBottom / bottomZone;
-        threshold = start + t * (height * 0.75 - start);
-      } else {
-        threshold = start;
-      }
-
-      for (const id of flatIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top - top <= threshold) {
-            currentActiveId = id;
-          } else {
-            break;
-          }
-        }
-      }
-
-      if (!currentActiveId && flatIds.length > 0) {
-        currentActiveId = flatIds[0];
-      }
-
-      if (currentActiveId !== activeIdRef.current) {
-        activeIdRef.current = currentActiveId;
-        setActiveId(currentActiveId);
-      }
-    };
-
-    const scroller = box ?? window;
-    scroller.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => scroller.removeEventListener("scroll", handleScroll);
-  }, [flatIds, boxRef]);
-
-  return activeId;
+  const top = box?.getBoundingClientRect().top ?? 0;
+  const tops = headings.map(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) - top);
+  const now = tops.findLastIndex((at) => at <= mark + 1);
+  if (now < 0) return 0;
+  return now === tops.length - 1 ? now : now + Math.min(1, Math.max(0, mark - tops[now]) / (tops[now + 1] - tops[now]));
 }
 
-// ─── SVG Path Generation ──────────────────────────────────────────────────────
+// ─── The line ────────────────────────────────────────────────────────────────
 
-function buildSVGPath(headings: HeadingNode[], totalItems: number) {
-  if (!totalItems) return "";
+const ROW = 36;
+const LEFT = 8;
+const INDENT = 14;
+/** Half the height of a bend */
+const BEND = 12;
 
-  const getY = (idx: number) => idx * ITEM_HEIGHT + ITEM_HEIGHT / 2;
-  const getX = (level: "h2" | "h3") => (level === "h2" ? PATH_X_TRACK : PATH_X_TRACK + H3_INDENT);
+/** The length of a bend, by walking along it in small steps */
+const bendLength = (() => {
+  const at = (t: number) => [INDENT * (3 * t * t - 2 * t ** 3), 2 * BEND * (1.5 * t * (1 - t) + t ** 3)];
+  let length = 0;
+  for (let i = 0; i < 64; i++) {
+    const [[x, y], [nextX, nextY]] = [at(i / 64), at((i + 1) / 64)];
+    length += Math.hypot(nextX - x, nextY - y);
+  }
+  return length;
+})();
 
-  let d = "";
-  let prevX = PATH_X_TRACK;
-  let prevY = getY(0);
-  let first = true;
+const leftOf = ({ nested }: Heading) => LEFT + (nested ? INDENT : 0);
+const middleOf = (index: number) => (index + 0.5) * ROW;
 
-  headings.forEach((h2) => {
-    const x = getX("h2");
-    const y = getY(h2.index);
-
-    if (first) {
-      d += `M ${x} ${y}`;
-      first = false;
-    } else {
-      const cy1 = prevY + PATH_CURVE;
-      const cy2 = y - PATH_CURVE;
-      d += ` C ${prevX} ${cy1}, ${x} ${cy2}, ${x} ${y}`;
-    }
-    prevX = x; prevY = y;
-
-    h2.children.forEach((h3) => {
-      const hx = getX("h3");
-      const hy = getY(h3.index);
-      d += ` C ${prevX} ${prevY + PATH_CURVE}, ${hx} ${hy - PATH_CURVE}, ${hx} ${hy}`;
-      prevX = hx; prevY = hy;
-    });
+/** One path from the first heading to the last. It's straight next to a heading, and bends in between */
+function drawLine(headings: Heading[]) {
+  let d = `M${leftOf(headings[0])} ${middleOf(0)}`;
+  /** How long the path is up to every heading */
+  const stops = [0];
+  headings.slice(1).forEach((heading, i) => {
+    const [from, to, edge] = [leftOf(headings[i]), leftOf(heading), (i + 1) * ROW];
+    if (from !== to) d += `V${edge - BEND}C${from} ${edge} ${to} ${edge} ${to} ${edge + BEND}`;
+    d += `V${middleOf(i + 1)}`;
+    stops.push(stops[i] + (from === to ? ROW : ROW - 2 * BEND + bendLength));
   });
-
-  return d;
+  return { d, stops, length: stops.at(-1)! };
 }
 
-// ─── Components ───────────────────────────────────────────────────────────────
-
-function TOCItem({ node, isActive, isChildActive, onClick }: TOCItemProps) {
-  const isH2 = node.level === "h2";
-  const indent = isH2 ? 0 : H3_INDENT;
-
-  const handleClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    onClick(node.id);
-  }, [node.id, onClick]);
-
-  return (
-    <div style={{ paddingLeft: indent + TEXT_INDENT }}>
-      <a
-        href={`#${node.id}`}
-        onClick={handleClick}
-        className={cn(
-          "group flex items-center gap-2 no-underline relative rounded-md px-2 transition-colors duration-150",
-          "hover:text-foreground",
-          isActive ? "text-foreground" : isChildActive ? "text-foreground/80" : "text-muted-foreground",
-        )}
-        aria-current={isActive ? "location" : undefined}
-        style={{ height: ITEM_HEIGHT }}
-      >
-        <span
-          className={cn(
-            "line-clamp-2 rounded-none leading-tight",
-            isH2 ? "text-[13px]" : "text-xs",
-            isActive ? "font-medium" : "font-normal",
-          )}
-        >
-          {node.text}
-        </span>
-      </a>
-    </div>
-  );
+interface LineHandle {
+  /** Where the fill has to go, counted in headings */
+  goTo: (reading: number) => void;
 }
 
-/** One highlight for the whole list, so it can slide from entry to entry */
-function ActiveBackground({ node }: { node: HeadingNode }) {
-  return (
-    <div
-      className="absolute right-0 top-0 rounded-md bg-muted transition-[transform,left] duration-200 motion-reduce:transition-none"
-      style={{
-        left: TEXT_INDENT + (node.level === "h2" ? 0 : H3_INDENT),
-        height: ITEM_HEIGHT,
-        transform: `translateY(${node.index * ITEM_HEIGHT}px)`,
-      }}
-    />
-  );
-}
+/** The line fills up to where someone reads. The drop at its tip is a very short dash with round
+ *  ends, so it follows every bend, and gets longer the faster it moves */
+function Line({ headings, shown, ref }: { headings: Heading[]; shown: boolean; ref: Ref<LineHandle> }) {
+  const { d, stops, length } = useMemo(() => drawLine(headings), [headings]);
+  const fill = useRef<SVGPathElement>(null);
+  const drop = useRef<SVGPathElement>(null);
+  const halo = useRef<SVGPathElement>(null);
+  const move = useRef({ at: 0, speed: 0, goal: 0, frame: 0, time: 0 });
 
-function AnimatedSVGPath({ headings, activeId, totalItems, prefersReducedMotion }: AnimatedSVGPathProps) {
-  const trackRef = useRef<SVGPathElement>(null);
-  const activeRef = useRef<SVGPathElement>(null);
-  const [pathLength, setPathLength] = useState(0);
-  const rafRef = useRef<number>(0);
-
-  const pathD = useMemo(() => buildSVGPath(headings, totalItems), [headings, totalItems]);
-  const svgHeight = totalItems * ITEM_HEIGHT;
-
-  // Measure the real path length once the path is rendered
-  useEffect(() => {
-    if (trackRef.current) {
-      setPathLength(trackRef.current.getTotalLength());
+  const paint = useCallback(() => {
+    const { at, speed } = move.current;
+    const long = Math.min(26, Math.abs(speed) * 0.045);
+    const start = Math.max(0, Math.min(length, speed > 0 ? at - long : at));
+    fill.current!.style.strokeDasharray = `${Math.max(0, at)} ${length * 2}`;
+    for (const { style } of [drop.current!, halo.current!]) {
+      // A dash without any length isn't drawn everywhere
+      style.strokeDasharray = `${Math.max(0.01, Math.min(long, length - start))} ${length * 2}`;
+      style.strokeDashoffset = `${-start}`;
     }
-  }, [pathD]);
+  }, [length]);
 
-  const activeIndex = useMemo(() => {
-    if (!activeId) return 0;
-    for (const h2 of headings) {
-      if (h2.id === activeId) return h2.index;
-      for (const h3 of h2.children) {
-        if (h3.id === activeId) return h3.index;
+  useImperativeHandle(ref, () => ({
+    goTo: (reading) => {
+      const now = move.current;
+      const index = Math.min(stops.length - 1, Math.floor(reading));
+      now.goal = stops[index] + ((stops[index + 1] ?? stops[index]) - stops[index]) * (reading - index);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        Object.assign(now, { at: now.goal, speed: 0 });
+        return paint();
       }
-    }
-    return 0;
-  }, [activeId, headings]);
-
-  // --- Fill from top down to active item ---
-  const currentFill = useRef(0);
-  const targetFill = useRef(0);
+      if (now.frame) return;
+      now.time = 0;
+      // A spring pulls the tip to its goal. It runs until it's there
+      const step = (time: number) => {
+        const passed = now.time ? Math.min(0.032, (time - now.time) / 1000) : 0.016;
+        now.time = time;
+        now.speed += ((now.goal - now.at) * 190 - now.speed * 25) * passed;
+        now.at += now.speed * passed;
+        const arrived = Math.abs(now.goal - now.at) < 0.05 && Math.abs(now.speed) < 0.5;
+        if (arrived) Object.assign(now, { at: now.goal, speed: 0 });
+        paint();
+        now.frame = arrived ? 0 : requestAnimationFrame(step);
+      };
+      now.frame = requestAnimationFrame(step);
+    },
+  }), [stops, paint]);
 
   useEffect(() => {
-    if (pathLength <= 0) return;
-    const progress = totalItems > 1 ? activeIndex / (totalItems - 1) : 0;
-    const halfItem = pathLength / Math.max(1, totalItems) / 2;
-    targetFill.current = progress * pathLength + halfItem;
-  }, [activeIndex, pathLength, totalItems]);
-
-  useEffect(() => {
-    if (pathLength <= 0 || !activeRef.current) return;
-
-    const el = activeRef.current;
-
-    // Runs until the fill has arrived, then stops
-    const animate = () => {
-      const diff = targetFill.current - currentFill.current;
-      const arrived = prefersReducedMotion || Math.abs(diff) < 0.5;
-      currentFill.current = arrived ? targetFill.current : currentFill.current + diff * 0.12;
-      el.style.strokeDasharray = `${currentFill.current} ${pathLength}`;
-      if (!arrived) rafRef.current = requestAnimationFrame(animate);
+    const now = move.current;
+    paint();
+    return () => {
+      cancelAnimationFrame(now.frame);
+      now.frame = 0;
     };
+  }, [paint]);
 
-    animate();
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [activeIndex, pathLength, totalItems, prefersReducedMotion]);
-
-  if (!pathD || !svgHeight) return null;
+  // With this the browser counts the dashes in the same lengths as `stops`
+  const path = { d, pathLength: length, fill: "none", strokeLinecap: "round" as const };
+  const tip = cn("stroke-primary transition-opacity delay-500 duration-500 motion-reduce:transition-none", !shown && "opacity-0");
 
   return (
     <svg
-      width={PATH_X_TRACK + H3_INDENT + 4}
-      height={svgHeight}
-      className="absolute left-0 top-0 overflow-visible pointer-events-none"
+      width={LEFT * 2 + INDENT}
+      height={headings.length * ROW}
+      className="pointer-events-none absolute left-0 top-0 overflow-visible rounded-none"
       aria-hidden="true"
     >
-      {/* Background track line */}
+      {/* Draws itself from the top when the list comes into view */}
       <path
-        ref={trackRef}
-        d={pathD}
-        fill="none"
+        {...path}
         strokeWidth={1.5}
-        className="stroke-muted-foreground/30"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        className="stroke-foreground/20 transition-[stroke-dashoffset] duration-1000 ease-in-out motion-reduce:transition-none"
+        style={{ strokeDasharray: length, strokeDashoffset: shown ? 0 : length }}
       />
-      {/* Active fill from top to current item */}
-      <path
-        ref={activeRef}
-        d={pathD}
-        fill="none"
-        strokeWidth={2}
-        className="stroke-primary"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{
-          strokeDasharray: `0 ${pathLength}`,
-          strokeDashoffset: 0,
-        }}
-      />
+      <path {...path} ref={fill} strokeWidth={2} className={tip} />
+      <path {...path} ref={halo} strokeWidth={17} className={tip} strokeOpacity={0.18} />
+      <path {...path} ref={drop} strokeWidth={8} className={tip} />
     </svg>
   );
 }
 
-// ─── Main Wrapper Component ──────────────────────────────────────────────────
+// ─── The list ────────────────────────────────────────────────────────────────
 
-export function ScrollspyTOC({
-  children,
-  headingSelectors = ["h2", "h3"],
-  contained = false,
-  className,
-}: ScrollspyTOCProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const boxRef = contained ? contentRef : null;
-  const headings = useHeadings(contentRef, headingSelectors);
-  const activeId = useActiveHeading(headings, boxRef);
-  const [manualActive, setManualActive] = useState<string | null>(null);
-  
-  const prefersReducedMotion = useMemo(() => {
-    if (typeof window !== "undefined") {
-      return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    }
-    return false;
-  }, []);
+export function ScrollspyTOC({ children, headingSelectors = ["h2", "h3"], contained = false, className }: ScrollspyTOCProps) {
+  const content = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const line = useRef<LineHandle>(null);
+  const headings = useHeadings(content, headingSelectors);
+  const [active, setActive] = useState(0);
+  const [shown, setShown] = useState(false);
+  /** A clicked heading counts as read up to, also when the content can't scroll that far */
+  const clicked = useRef<{ index: number; arrived: boolean } | null>(null);
 
-  const effectiveActive = manualActive || activeId;
-
-  const goTo = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const box = contained ? contentRef.current : null;
-    const { top, scrollY } = getView(box);
-    (box ?? window).scrollTo({
-      top: scrollY + el.getBoundingClientRect().top - top - (box ? 24 : 100),
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-    setManualActive(id);
-  }, [contained, prefersReducedMotion]);
-
-  // A clicked heading stays marked while the page scrolls there. The next scroll clears it
   useEffect(() => {
-    if (!manualActive) return;
-    const scroller = (contained && contentRef.current) || window;
-    const clear = () => setManualActive(null);
-    let arrived: ReturnType<typeof setTimeout>;
+    if (!headings.length) return;
+    const box = contained ? content.current : null;
+    let timer: ReturnType<typeof setTimeout>;
 
-    const wait = () => {
-      clearTimeout(arrived);
-      arrived = setTimeout(() => {
-        scroller.removeEventListener("scroll", wait);
-        scroller.addEventListener("scroll", clear, { once: true });
-      }, 150);
+    const update = () => {
+      const reading = clicked.current?.index ?? readUpTo(headings, box);
+      line.current?.goTo(reading);
+      setActive(Math.floor(reading + 0.001));
+    };
+    const scrolled = () => {
+      const click = clicked.current;
+      if (click?.arrived) clicked.current = null;
+      else if (click) {
+        // The click still scrolls. Whatever scrolls after that is someone reading on
+        clearTimeout(timer);
+        timer = setTimeout(() => (click.arrived = true), 150);
+      }
+      update();
     };
 
-    scroller.addEventListener("scroll", wait, { passive: true });
-    wait();
+    const scroller = box ?? window;
+    scroller.addEventListener("scroll", scrolled, { passive: true });
+    // Also when it appears, for example in a tab that opens
+    const resized = new ResizeObserver(update);
+    resized.observe(content.current!);
+    const seen = new IntersectionObserver((entries) => setShown(entries.at(-1)!.isIntersecting));
+    seen.observe(nav.current!);
+
     return () => {
-      clearTimeout(arrived);
-      scroller.removeEventListener("scroll", wait);
-      scroller.removeEventListener("scroll", clear);
+      clearTimeout(timer);
+      scroller.removeEventListener("scroll", scrolled);
+      resized.disconnect();
+      seen.disconnect();
     };
-  }, [manualActive, contained]);
+  }, [headings, contained]);
 
-  const totalItems = useMemo(() => {
-    let c = 0;
-    headings.forEach((h2) => { c++; c += h2.children.length; });
-    return c;
-  }, [headings]);
-
-  const activeNode = headings
-    .flatMap((h2) => [h2, ...h2.children])
-    .find(({ id }) => id === effectiveActive);
+  const goTo = (index: number) => {
+    const heading = document.getElementById(headings[index].id);
+    if (!heading) return;
+    const box = contained ? content.current : null;
+    const from = box ? box.getBoundingClientRect().top + 24 : 100;
+    clicked.current = { index, arrived: false };
+    // Nothing scrolls when it's already there
+    setTimeout(() => clicked.current?.index === index && (clicked.current.arrived = true), 1200);
+    line.current?.goTo(index);
+    setActive(index);
+    (box ?? window).scrollBy({
+      top: heading.getBoundingClientRect().top - from,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
 
   return (
-    <div
-      className={cn(
-        contained ? "flex flex-col-reverse lg:flex-row" : "flex gap-12 max-w-[1100px] mx-auto px-6 py-12",
-        className,
-      )}
-    >
-      {/* Content area — children go here */}
+    <div className={cn(contained ? "flex flex-col-reverse lg:flex-row" : "mx-auto flex max-w-[1100px] gap-12 px-6 py-12", className)}>
       <article
-        ref={contentRef}
+        ref={content}
         className={cn("min-w-0 lg:flex-1", contained && "relative overflow-y-auto")}
         {...(contained && { tabIndex: 0, role: "region", "aria-label": "Scrollable content" })}
       >
         {children}
       </article>
 
-      {/* TOC Sidebar — auto-generated. Its space is there from the start, so the content doesn't jump */}
+      {/* Its space is there from the start, so the content doesn't jump */}
       <aside className={cn("shrink-0 lg:w-[220px]", !contained && "hidden lg:block")}>
         {headings.length > 0 && (
           <nav
-            className={cn(
-              "font-sans",
-              !contained &&
-                "sticky top-20 max-h-[calc(100vh-100px)] overflow-y-auto overflow-x-hidden scrollbar-none",
-            )}
+            ref={nav}
             aria-label="Table of contents"
+            className={cn("font-sans", !contained && "sticky top-20 max-h-[calc(100vh-100px)] overflow-y-auto overflow-x-hidden scrollbar-none")}
           >
-            <p className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground mb-3 pl-5">
-              On this page
-            </p>
-            <div className="relative pl-0.5">
-              {activeNode && <ActiveBackground node={activeNode} />}
-              <AnimatedSVGPath
-                headings={headings}
-                activeId={effectiveActive}
-                totalItems={totalItems}
-                prefersReducedMotion={prefersReducedMotion}
-              />
-              <div className="relative">
-                {headings.map((h2) => {
-                  const h2Active = effectiveActive === h2.id;
-                  const childActive = h2.children.some((h3) => effectiveActive === h3.id);
-
-                  return (
-                    <div key={h2.id}>
-                      <TOCItem
-                        node={h2}
-                        isActive={h2Active}
-                        isChildActive={childActive}
-                        onClick={goTo}
-                      />
-                      {h2.children.map((h3) => (
-                        <TOCItem
-                          key={h3.id}
-                          node={h3}
-                          isActive={effectiveActive === h3.id}
-                          isChildActive={false}
-                          onClick={goTo}
-                        />
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
+            <p className="mb-2 pl-7 text-sm font-semibold text-foreground">On this page</p>
+            <div className="relative rounded-none">
+              <Line ref={line} headings={headings} shown={shown} />
+              {headings.map(({ id, text, nested }, index) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={index === active ? "location" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goTo(index);
+                  }}
+                  className={cn(
+                    "relative flex items-center rounded-md pr-2 no-underline transition-[color,translate] duration-300 hover:text-foreground motion-reduce:transition-none",
+                    nested ? "pl-[42px] text-xs" : "pl-7 text-[13px]",
+                    index === active ? "translate-x-1 text-foreground" : index < active ? "text-foreground/85" : "text-foreground/65",
+                  )}
+                  style={{ height: ROW }}
+                >
+                  <span className="line-clamp-2 rounded-none leading-tight">{text}</span>
+                </a>
+              ))}
             </div>
           </nav>
         )}

@@ -5,7 +5,7 @@ its notices with the code.
 
 | What | Where | From | Notice |
 | --- | --- | --- | --- |
-| The plants | `src/scripts/plants.ts` | [antfu/antfu.me](https://github.com/antfu/antfu.me), `ArtPlum.vue` | Copyright (c) 2020-2021 Anthony Fu |
+| Root Spread | `src/scripts/root-spread.ts` | [antfu/antfu.me](https://github.com/antfu/antfu.me), `ArtPlum.vue` | Copyright (c) 2020-2021 Anthony Fu |
 | The cursor | `src/lib/contextCursor` | [PavelLaptev/context-cursor](https://github.com/PavelLaptev/context-cursor) | Copyright (c) 2020 Marcel Wiethan |
 | The Ctrl K menu | `hotkeypad` on npm | [jesubohr/hotkeypad](https://github.com/jesubohr/hotkeypad) | Copyright (c) 2024 Jesus Borrero |
 | Its setup | `src/components/KeyboardManager.astro` | [midudev/minimalist-portfolio-json](https://github.com/midudev/minimalist-portfolio-json) | By midudev, no name in its licence file |

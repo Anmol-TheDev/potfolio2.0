@@ -6,10 +6,10 @@
 </div>
 
 <script>
-  import { growPlants } from "@/scripts/plants";
+  import { growRoots } from "@/scripts/root-spread";
 
   const canvas = document.getElementById("artPlumCanvas") as HTMLCanvasElement;
-  const grow = () => growPlants(canvas, { width: window.innerWidth, height: window.innerHeight });
+  const grow = () => growRoots(canvas, { width: window.innerWidth, height: window.innerHeight });
 
   let stop = grow();
   window.addEventListener("resize", () => {

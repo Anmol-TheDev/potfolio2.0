@@ -6,7 +6,7 @@ const LONGEST = 1000;
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** Components redraw their own text, so theirs can't be typed over. Text that is only passed
- *  through a component, such as a note, can */
+ *  through a component can */
 export const canType = (element?: HTMLElement) =>
   Boolean(element && element.closest("astro-island, astro-slot")?.localName !== "astro-island" && (element.matches("[data-text]") || textNodesOf(element).length));
 
