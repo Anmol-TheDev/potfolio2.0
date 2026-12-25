@@ -2,7 +2,9 @@
 // such as { values: { "projects.corners": 24 }, order: { "projects/cards": ["DealAmaze", …] } },
 // so it is easy to store, to undo, and later to share in a link.
 import { currentTheme, setTheme, themes as allThemes } from "@/lib/themes";
+import { compile } from "./css";
 import { parts, wholePage, type Control, type Part } from "./parts";
+import { find } from "./pick";
 
 export interface Design {
   values: Record<string, number>;
@@ -11,6 +13,13 @@ export interface Design {
   /** For every part with a theme of its own: which one. The page's theme is not in here, because
    *  it can also be picked without the editor */
   themes: Record<string, string>;
+  /** CSS properties of single elements, by their address (see pick.ts) */
+  styles: Record<string, Record<string, string>>;
+  /** Text that was typed over, by "address|which text in it". It is only used while the page
+   *  still says `from`, so an old edit never covers something new */
+  texts: Record<string, { from: string; to: string }>;
+  /** CSS written by hand, by the address it is for. The whole page is "main" */
+  css: Record<string, string>;
 }
 
 /**
@@ -22,7 +31,7 @@ export interface Design {
 const DESIGN = "design";
 const VERSION = 1;
 
-const nothing: Design = { values: {}, order: {}, themes: {} };
+const nothing: Design = { values: {}, order: {}, themes: {}, styles: {}, texts: {}, css: {} };
 
 const root = document.documentElement;
 const sheet = document.querySelector<HTMLStyleElement>("#design") ?? document.createElement("style");
@@ -35,11 +44,16 @@ const controls = new Map<string, Control>(
   parts.flatMap((part) => part.controls.map((control) => [`${part.id}.${control.id}`, control] as const)),
 );
 
+const isAddress = (address: string) =>
+  address === "main" || (address.startsWith("[data-part=") && !/[{}]/.test(address) && CSS.supports(`selector(${address})`));
+const only = <T>(record: Record<string, T>, keep: (key: string) => boolean): Record<string, T> =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
+
 function stored(): Design {
   try {
     const saved = JSON.parse(localStorage.getItem(DESIGN) ?? "{}");
     if (saved.version !== VERSION) return nothing;
-    const { values = {}, order = {}, themes = {} }: Partial<Design> = saved;
+    const { values = {}, order = {}, themes = {}, styles = {}, texts = {}, css = {} }: Partial<Design> = saved;
     return {
       values: Object.fromEntries(
         Object.entries(values).filter(([key, value]) => controls.has(key) && Number.isFinite(value)),
@@ -47,6 +61,17 @@ function stored(): Design {
       order: Object.fromEntries(Object.entries(order).filter(([, names]) => Array.isArray(names))),
       themes: Object.fromEntries(
         Object.entries(themes).filter(([, theme]) => allThemes.some(({ value }) => value === theme)),
+      ),
+      styles: Object.fromEntries(
+        Object.entries(styles)
+          .filter(([address]) => isAddress(address))
+          .map(([address, style]) => [address, only(style, (name) => CSS.supports(name, style[name]))]),
+      ),
+      texts: Object.fromEntries(
+        Object.entries(texts).filter(([, text]) => typeof text?.from === "string" && typeof text.to === "string"),
+      ),
+      css: Object.fromEntries(
+        Object.entries(css).filter(([address, source]) => isAddress(address) && typeof source === "string"),
       ),
     };
   } catch {
@@ -63,17 +88,21 @@ export function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-const keysOf = (from: Design) => [from.values, from.order, from.themes].flatMap(Object.keys);
+const keysOf = (from: Design) => Object.values(from).flatMap(Object.keys);
 export const isEdited = (from: Design) => keysOf(from).length > 0;
 
 /** "projects", "projects.corners" and "projects/cards" all belong to projects */
-const belongsTo = (part: Part, key: string) => key.split(/[./]/)[0] === part.id;
-const only = <T>(record: Record<string, T>, keep: (key: string) => boolean): Record<string, T> =>
-  Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
+const belongsTo = (part: Part, key: string) =>
+  key.split(/[./]/)[0] === part.id ||
+  key.startsWith(`[data-part="${part.id}"]`) ||
+  (part === wholePage && key === "main");
 const without = (part: Part, from: Design): Design => ({
   values: only(from.values, (key) => !belongsTo(part, key)),
   order: only(from.order, (key) => !belongsTo(part, key)),
   themes: only(from.themes, (key) => !belongsTo(part, key)),
+  styles: only(from.styles, (key) => !belongsTo(part, key)),
+  texts: only(from.texts, (key) => !belongsTo(part, key)),
+  css: only(from.css, (key) => !belongsTo(part, key)),
 });
 
 export const isPartEdited = (part: Part) => keysOf(design).some((key) => belongsTo(part, key));
@@ -98,7 +127,43 @@ function toCss(values: Design["values"]) {
     .join("\n\n");
 }
 
-export const partCss = (part: Part) => toCss(only(design.values, (key) => belongsTo(part, key)));
+const HIDDEN = "none";
+export const isHidden = (address: string) => design.styles[address]?.display === HIDDEN;
+
+const lines = (style: Record<string, string>, end = "") =>
+  Object.entries(style).map(([name, value]) => `  ${name}: ${value}${end};\n`).join("");
+
+/**
+ * The CSS of single elements, and what was written by hand. In a layer, !important wins from
+ * every class on the site, and the first layer wins from the next: written CSS, then one
+ * element, then everything alike.
+ */
+function elementCss({ styles, css }: Design) {
+  const layers: Record<"written" | "one" | "alike", string[]> = { written: [], one: [], alike: [] };
+  for (const [address, source] of Object.entries(css)) layers.written.push(compile(address, source).css);
+  for (const [address, { display, ...style }] of Object.entries(styles)) {
+    const layer = layers[isAlike(address) ? "alike" : "one"];
+    if (Object.keys(style).length) layer.push(`${address} {\n${lines(style, " !important")}}`);
+    // In the editor hidden things stay as a shadow, so they can be brought back
+    if (display === HIDDEN) layer.push(`html:not(.editing) ${address} { display: none !important; }`, `.editing ${address} { opacity: 0.22 !important; }`);
+    else if (display) layer.push(`${address} { display: ${display} !important; }`);
+  }
+  const filled = Object.entries(layers).filter(([, rules]) => rules.join(""));
+  if (!filled.length) return "";
+  return `@layer visitor-written, visitor-one, visitor-alike;\n${filled.map(([name, rules]) => `@layer visitor-${name} {\n${rules.join("\n")}\n}`).join("\n")}`;
+}
+/** Addresses of one element count positions or end in a name. Those of all alike don't */
+const isAlike = (address: string) => !/:nth-of-type\(\d+\)$|"\]$/.test(address);
+const everything = (from: Design) => [toCss(from.values), elementCss(from)].filter(Boolean).join("\n\n");
+
+/** The CSS of the sliders and the element controls, to read and to copy */
+export const partCss = (part: Part) =>
+  [
+    toCss(only(design.values, (key) => belongsTo(part, key))),
+    ...Object.entries(only(design.styles, (key) => belongsTo(part, key))).map(([address, style]) => `${address} {\n${lines(style)}}`),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
 // ─── Showing it ──────────────────────────────────────────────────────────────
 
@@ -119,7 +184,7 @@ function apply(next: Design) {
 }
 
 function paint() {
-  const css = toCss(design.values);
+  const css = everything(design);
   if (sheet.textContent !== css) sheet.textContent = css;
   return css;
 }
@@ -130,7 +195,7 @@ export const isSaved = () => saved;
 
 function save(css: string) {
   try {
-    if (isEdited(design)) localStorage.setItem(DESIGN, JSON.stringify({ version: VERSION, ...design, css }));
+    if (isEdited(design)) localStorage.setItem(DESIGN, JSON.stringify({ version: VERSION, ...design, sheet: css }));
     else localStorage.removeItem(DESIGN);
     saved = true;
   } catch {
@@ -198,8 +263,50 @@ export function pour(part: Part, theme?: string) {
   commit({ ...design, themes });
 }
 
-/** Takes over a whole design, such as one from surprise.ts */
-export const replace = (next: Design, theme: string) => commit(next, { theme });
+/** Takes over a new look, such as one from surprise.ts. What someone wrote or hid stays */
+export const replace = (look: Pick<Design, "values" | "themes">, theme: string) =>
+  commit(
+    {
+      ...design,
+      ...look,
+      styles: Object.fromEntries(
+        Object.entries(design.styles).filter(([, { display }]) => display === HIDDEN).map(([address]) => [address, { display: HIDDEN }]),
+      ),
+    },
+    { theme },
+  );
+
+/** Sets CSS properties of an element. Undefined takes one off again */
+export function setStyle(address: string, change: Record<string, string | undefined>, key = "") {
+  const style = { ...design.styles[address] };
+  for (const [name, value] of Object.entries(change))
+    if (value === undefined) delete style[name];
+    else style[name] = value;
+  const styles = { ...design.styles, [address]: style };
+  if (!Object.keys(style).length) delete styles[address];
+  commit({ ...design, styles }, { key: key && `${address} ${key}` });
+}
+
+export function setText(key: string, from: string, to: string) {
+  const texts = { ...design.texts, [key]: { from, to } };
+  if (from === to) delete texts[key];
+  commit({ ...design, texts });
+}
+
+export function setCss(address: string, source: string) {
+  const css = { ...design.css, [address]: source };
+  if (!source.trim()) delete css[address];
+  commit({ ...design, css }, { key: `css ${address}` });
+}
+
+/** Everything that was done to these addresses and what is inside them */
+const touches = (addresses: string[], key: string) => addresses.some((address) => key === address || key.startsWith(`${address}|`) || key.startsWith(`${address} `));
+export const isTouched = (addresses: string[]) =>
+  [design.styles, design.texts, design.css].flatMap(Object.keys).some((key) => touches(addresses, key));
+export function clearElement(addresses: string[]) {
+  const keep = (key: string) => !touches(addresses, key);
+  commit({ ...design, styles: only(design.styles, keep), texts: only(design.texts, keep), css: only(design.css, keep) });
+}
 
 /** Saves the order of a list after a drag. Back in the first order is the same as not moved */
 export function reorder(list: string, names: string[], original: string[]) {
@@ -227,19 +334,39 @@ export const redo = () => step(future, past);
 
 /** The values of a part without the visitor's changes to it. The page never shows this state */
 export function originals(part: Part): Record<string, number> {
+  return look(without(part, design), () =>
+    Object.fromEntries(
+      part.controls.map((control) => {
+        const target = document.querySelector(control.selector.replace(/:hover$/, ""));
+        return [control.id, target ? control.read(getComputedStyle(target)) : control.min];
+      }),
+    ),
+  );
+}
+
+/** The CSS properties of an element without what was done to it */
+export function originalStyle(address: string, addresses: string[], names: string[]): Record<string, string> {
+  const styles = only(design.styles, (key) => !addresses.includes(key));
+  return look({ ...design, styles }, () => {
+    const element = find(address);
+    const style = element && getComputedStyle(element);
+    return Object.fromEntries(names.map((name) => [name, style?.getPropertyValue(name) ?? ""]));
+  });
+}
+
+/** Reads something from the page without the visitor's CSS */
+export const withoutChanges = <T>(read: () => T) => look(nothing, read);
+
+/** Reads something from the page as if it had another design */
+function look<T>(other: Design, read: () => T): T {
   const still = document.createElement("style");
   still.textContent = "*, ::before, ::after { transition: none !important; }";
   document.head.append(still);
-  sheet.textContent = toCss(without(part, design).values);
+  sheet.textContent = everything(other);
 
-  const values = Object.fromEntries(
-    part.controls.map((control) => {
-      const target = document.querySelector(control.selector.replace(/:hover$/, ""));
-      return [control.id, target ? control.read(getComputedStyle(target)) : control.min];
-    }),
-  );
+  const values = read();
 
-  sheet.textContent = toCss(design.values);
+  sheet.textContent = everything(design);
   // Lets the page take on its look again before transitions are back
   void getComputedStyle(document.body).color;
   still.remove();

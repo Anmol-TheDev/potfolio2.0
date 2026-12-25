@@ -42,11 +42,14 @@ const oneOf = <T>(list: T[], not?: T) => {
 };
 const chance = (share: number) => Math.random() < share;
 
-let lastLook: Look | undefined;
+/** Every look comes by once before one comes back */
+let left: Look[] = [];
 
 /** `here` are the parts of this page, so what stands out can be seen */
-export function surprise(here: Part[]): { name: string; design: Design; theme: string } {
-  const look = (lastLook = oneOf(looks, lastLook));
+export function surprise(here: Part[]): { name: string; design: Pick<Design, "values" | "themes">; theme: string } {
+  if (!left.length) left = [...looks];
+  const look = oneOf(left);
+  left = left.filter((other) => other !== look);
   const theme = oneOf(themes, themes.find(({ value }) => value === document.body.dataset.theme)) as Theme;
   const values: Design["values"] = {};
   for (const part of parts)
@@ -60,7 +63,7 @@ export function surprise(here: Part[]): { name: string; design: Design; theme: s
   const special = chance(0.6) && oneOf(here.filter(({ id }) => canStandOut.includes(id)));
   return {
     name: `${look.name}, in ${theme.name}`,
-    design: { values, order: {}, themes: special ? { [special.id]: oneOf(themes, theme).value } : {} },
+    design: { values, themes: special ? { [special.id]: oneOf(themes, theme).value } : {} },
     theme: theme.value,
   };
 }
